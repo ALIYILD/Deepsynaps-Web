@@ -1,0 +1,18 @@
+# AI Hub service activation
+
+Public catalogue and recorded experiments are independent of this integration. No credentials, paid SKU, model weights or deployment permissions are supplied by this commit. With no configuration, the account view offers an access enquiry. GET /.netlify/functions/hub-api?action=status reports configured features, not service health.
+
+## Isolated acceptance environment
+
+Use a dedicated Supabase project with email confirmation and OTP enabled, an SMTP sender, the numeric {{ .Token }} in its email template and appropriate signup limits. Apply supabase/migrations/20261220115500_hub.sql once after checking that its tables are unused. Keep row security on. Do not point previews at production data. Configure Netlify Functions variables per context and redeploy. Only use HUB_PREVIEW=isolated-test with dedicated test services in preview. Leave unset otherwise.
+
+- HUB_AUTH_URL is the project origin without a trailing slash. HUB_PUBLIC_KEY is a publishable sb_publishable_ key. HUB_SERVICE_KEY is a secret sb_secret_ key.
+- HUB_MODEL_URL is a fixed HTTPS POST endpoint for an independently released numeric sensor model. HUB_MODEL_TOKEN authenticates the endpoint. HUB_RELEASE and HUB_APPROVED_RELEASE must both equal that authorised release ID. HUB_COST is a positive integer credit cost. Do not point these at gated research projects. The endpoint receives JSON {release,requestId,samples} and must return {release,prediction} within 9 seconds with a finite numeric prediction. No clinical use.
+- HUB_PAYMENTS=test, HUB_STRIPE_KEY, HUB_PRICE (one-time Stripe Price ID), HUB_CREDITS (positive integer per pack), HUB_WEBHOOK_SECRET. Use a dedicated test account and event destination https://<host>/.netlify/functions/hub-api?action=stripe for checkout.session.completed and checkout.session.async_payment_succeeded. Do not share a credit ledger between test and live. Keep price-to-credit mapping immutable while sessions or webhook retries are outstanding. Never put secrets in Vite variables or Git.
+- Only enable HUB_PAYMENTS=live on the production domain after approval of pricing, tax, refunds, terms and service delivery. Use separate live credentials, price and destination. Live checkout is disabled without model configuration.
+
+## Acceptance and operations
+
+Run node --test tests/hub.test.mjs. These tests use provider doubles. Before activation verify two separate OTP accounts, sign out, rejected expired and revoked keys, cross-account isolation, concurrent credit reservations, insufficient funds, duplicate and delayed Stripe events, refund on inference timeout and one known-answer prediction against the approved service. Confirm payment credits only after a verified webhook. Returning from Stripe opens the account route and requires sign-in again. Refresh balance after the webhook. Use a new UUID for each prediction. A repeated request ID is rejected rather than charged again.
+
+Before taking money implement and verify operational reconciliation for interrupted reservations, chargebacks and payment refunds, and monitor provider errors and rate limits. Successful predictions retain a reserve debit. Reconcile unresolved reservations against provider records by request ID before refunding. An interrupted function may fail before recording a compensating refund. Remove HUB_PAYMENTS to stop new purchases only after outstanding sessions are reconciled. For emergency shutdown disable the Hub function and reconcile pending events before replay. Do not remove ledger history.
