@@ -30,7 +30,7 @@ export default function Privacy() {
             <Block title="What we collect">
               <p>
                 Only what you type into one of three places: the consultation form on{' '}
-                <a className="text-ds-amber hover:underline" href="/consultations">/consultations</a>,
+                <a className="text-ds-amber underline underline-offset-4" href="/consultations">/consultations</a>,
                 the contact widget in the corner of every page, and the notify form on the
                 DeepSynaps Academy site. Between them that is your name, your email address or
                 phone number, your organisation, which service or topic you are interested in, and
@@ -64,7 +64,7 @@ export default function Privacy() {
             <Block title="WhatsApp and email">
               <p>
                 If you message us on WhatsApp or write to{' '}
-                <a className="text-ds-amber hover:underline" href={`mailto:${CONTACT.email}`}>
+                <a className="text-ds-amber underline underline-offset-4" href={`mailto:${CONTACT.email}`}>
                   {CONTACT.email}
                 </a>
                 , that conversation lives in WhatsApp and in our email provider under their terms,
@@ -85,7 +85,7 @@ export default function Privacy() {
             <Block title="Seeing, correcting or deleting what we hold">
               <p>
                 Email{' '}
-                <a className="text-ds-amber hover:underline" href={`mailto:${CONTACT.email}`}>
+                <a className="text-ds-amber underline underline-offset-4" href={`mailto:${CONTACT.email}`}>
                   {CONTACT.email}
                 </a>{' '}
                 and ask. We will tell you what we have about you, correct it, or delete it. You do

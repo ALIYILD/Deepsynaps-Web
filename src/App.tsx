@@ -20,36 +20,30 @@ import { BlogsPage, BlogArticlePage } from "@/pages/Blogs";
 import AwimPage from "@/pages/Awim";
 import AwimSimulator from "@/pages/AwimSimulator";
 import "./lab.css";
-import { articles } from "@/data/articles";
+import catalogue from "./data/search.json";
+const pages: Record<string, string[]> = catalogue;
 
 function RouteEffects() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
-    const labels: Record<string, string> = {
-      "/": "Adaptive World Intelligence Model (AWIM)",
-      "/research": "Research",
-      "/blogs": "Blogs",
-      "/nerve": "NERVE",
-      "/awim": "Adaptive World Intelligence Model (AWIM)",
-      "/awim/simulator": "Adaptive Learning Simulator",
-      "/ecosystem": "Ecosystem",
-      "/about": "The Lab",
-      "/consultations": "Clinical Consultations",
-      "/academy": "Academy",
-      "/privacy": "Privacy",
-      "/research/adaptive-learning": "Adaptive Learning",
-    };
-    const article = articles.find(item => pathname === `/blogs/${item.slug}`);
-    document.title = `${article?.title || labels[pathname] || "Our Ecosystem"} | DeepSynaps AI Lab`;
-    const description = article?.summary || (pathname === "/blogs"
-      ? "Ten connected guides to AWIM: NERVE, memory, digital twins, WorldCore, evaluated learning and Clinical Intelligence OS."
-      : "DeepSynaps AI Lab is developing AWIM, the Adaptive World Intelligence Model, connecting sensing, world models, NERVE specialist agents, memory and evaluated learning.");
-    document.querySelector('meta[name="description"]')?.setAttribute("content", description);
-    document.querySelector('meta[property="og:title"]')?.setAttribute("content", document.title);
-    document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
+    const path = pathname.replace(/\/+$/, "") || "/";
+    const [label,description] = pages[path] || ["Page unavailable","Explore the DeepSynaps AI Lab."];
+    const url = "https://deepsynaps.ai" + path;
+    document.title = label + " | DeepSynaps AI Lab";
+    const article = path.startsWith("/blogs/");
+    const fields = {title:document.title,description,url,type:article?"article":"website"};
+    for (const [key,value] of Object.entries(fields)) {
+      document.querySelectorAll(`meta[property="og:${key}"],meta[name="twitter:${key}"],meta[name="${key}"]`).forEach(el => el.setAttribute("content", value));
+    }
+    const schema = document.getElementById("page-schema");
+    if (schema) {
+      const base = JSON.parse(schema.textContent || "{}");
+      schema.textContent = JSON.stringify({...base, "@type":article?"Article":"WebPage", name:label, url, description,
+        headline:article?label:undefined, author:article?base.publisher:undefined});
+    }
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
-    canonical.href = `https://deepsynaps.ai${pathname}`;
+    canonical.href = url;
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
