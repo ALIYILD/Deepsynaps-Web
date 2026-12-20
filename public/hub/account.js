@@ -16,7 +16,7 @@
   box.innerHTML='<div role="status" aria-live="polite"></div><div class="hub-body"></div>'
   const content=box.querySelector('.hub-body')
   if(!state.accounts){
-   content.innerHTML='<h2>Account access is closed</h2><p>The catalogue and local experiments remain free. Sign-in, API keys and credit purchases are unavailable.</p><div class="buttons"><a href="#collaborate" class="primary">Request access</a><a href="#teams" class="outline">Plan a credit budget</a><a href="#clients" class="outline">Free Signal API</a></div>'
+   window.memberView(box)
    return
   }
   if(!session){
