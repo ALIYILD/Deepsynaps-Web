@@ -12,13 +12,16 @@ function showFinder(){
  function search(){
  const terms=input.value.toLowerCase().trim().split(/\s+/);
  const found=entries.filter(row=>terms.every(q=>row.join(' ').toLowerCase().includes(q)));
+ $('#matchCount').textContent=found.length+(found.length===1?' result':' results')
  results.innerHTML=found.map(([name,type,id])=>`<button class="hit" data-kind="${type}" data-id="${esc(id)}"><span>${esc(name)}</span><small>${type}</small></button>`).join('')||'<p>No matches. Try AWIM, GPU or pricing.</p>';
  results.scrollTop=0;
  }
- input.value='';input.oninput=search;search();box.showModal();input.focus();
+ box.scrollTop=0;input.value='';input.oninput=search;search();box.showModal();input.focus();
  box.onkeydown=e=>{
- if(e.key==='Enter'&&e.target===input){e.preventDefault();results.querySelector('button')?.click()}
- if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();if(e.target===input)results.querySelector('button')?.focus();else (e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling||input)?.focus()}
+ if(e.key==='Enter'&&!e.isComposing&&e.target===input){e.preventDefault();results.querySelector('button')?.click()}
+ if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();const buttons=[...results.querySelectorAll('button')],i=buttons.indexOf(e.target)
+ const next=e.key==='ArrowDown'?buttons[i+1]:i<0?buttons.at(-1):buttons[i-1]
+ ;(next||input).focus()}
  };
  results.onclick=e=>{
  const hit=e.target.closest('button');if(!hit)return;box.close();

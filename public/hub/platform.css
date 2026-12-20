@@ -16,3 +16,26 @@
 #platform-root a{text-decoration:none}
 #platform-root .lab-metric strong{font-size:clamp(17px,2.1vw,24px);font-variant-numeric:tabular-nums}
 @media(max-width:840px){.ds-signal{grid-template-columns:1fr;gap:0}.signal-live{grid-row:1}#platform-root .buttons{gap:6px}#platform-root .outline{min-height:44px;padding:9px 11px}}
+
+/* Shared navigation and touch controls */
+#matchCount{margin:10px 0;color:#9cb6d0;font-size:13px}
+#finder,#detail{overscroll-behavior:contain;max-height:88dvh;scroll-padding-top:60px}
+#finder .hit{min-height:46px;gap:10px;overflow-wrap:anywhere}
+#finder .hit small{flex-shrink:0}
+#sidebar{overscroll-behavior:contain;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+#sidebar>*{flex-shrink:0}
+#app :is(button,a,input,summary,select,textarea),#main-content [id]{scroll-margin-top:85px}
+#app summary{min-height:44px;padding-block:10px;cursor:pointer}
+:focus-visible{outline:3px solid #62e7ff;outline-offset:3px}
+#app input[type=range]{min-height:38px;cursor:pointer}
+@media(max-width:1000px){
+ #menu,#find,#closeNav{min-width:44px;min-height:44px}
+ #closeNav{position:sticky;float:right;align-self:flex-end;margin-top:-48px;margin-bottom:4px;top:0;flex:none;background:#101c32;border-radius:50%;z-index:2}
+ #sidebar .brand{padding-right:38px}
+ #app :is(button,.cm-tabs a,.outline,.primary,.chip),dialog button{min-height:44px}
+ #app :is(input:not([type=checkbox]),select,textarea),#finder input{font-size:16px}
+ #app :is(.cm-check,input[type=checkbox]){cursor:pointer}
+ #app input[type=checkbox]{min-width:21px;min-height:21px}
+ #matches{max-height:48dvh}
+}
+@media(max-height:520px){#matches{max-height:33dvh}#finder{padding-block:12px}}
