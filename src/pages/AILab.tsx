@@ -409,7 +409,7 @@ export function AILabHome() {
               <a className="card-link" href="/hub/">
                 Open the AI Hub <ArrowRight size={16} />
               </a>
-              <span> · Try sensor experiments and community challenges</span>
+              <span>Try sensor experiments and community challenges.</span>
             </div>
           </div>
           <NerveExplorer />

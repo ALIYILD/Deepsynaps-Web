@@ -1862,3 +1862,5 @@ button:focus-visible,
  .blog-next-prev { grid-template-columns: 1fr; }
  .blog-reading-body p { font-size: 17px; }
 }
+.hero-mantra .card-link {display:inline-flex;align-items:center;gap:9px;min-height:44px;color:#61e8eb;font-size:15px}
+.hero-mantra > span {display:block}
