@@ -20,3 +20,12 @@ body{background:#060a17}aside{background:linear-gradient(#09152a,#090a1d)}header
 @media(max-width:420px){#crumb{font-size:0}#crumb:after{content:"DeepSynaps";font-size:15px;color:#e5efff;font-weight:bold}.header-right{gap:5px}.header-right button{padding:9px 6px}}
 @media(max-width:355px){.header-right button[data-action=go]{display:none}}
 @media(max-width:1000px){aside{transition:none!important}body.menu-open{overflow:hidden}aside nav a{min-height:44px}}
+#motionControl{background:#071329cc;border:1px solid #3a5378;border-radius:30px;color:#cee3ff;letter-spacing:.02em;font:14px system-ui;padding:8px 14px;bottom:14px}
+#motionControl:hover{border-color:#26e4c9}
+#response{max-height:420px;overflow:auto;white-space:pre-wrap}
+#requestState{min-height:26px;letter-spacing:.08em}
+#apiCode,#response{font-size:14px}
+#apiModel{max-width:100%}
+a.primary{display:inline-flex;align-items:center;text-decoration:none}
+#main-content{scroll-margin-top:75px}
+@media(max-width:760px){.hero #motionControl{min-height:40px;bottom:8px;right:12px}.hero #network{bottom:20px}.hero{padding-bottom:270px}.section-intro h1{overflow-wrap:anywhere}}

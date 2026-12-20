@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-12-18",
+  "live_inference": false,
+  "entries": [
+    {
+      "id": "awim",
+      "name": "AWIM",
+      "category": "Intelligence",
+      "status": "Research prototype",
+      "scope": "Adaptive World Intelligence Model",
+      "description": "Multimodal sensing, latent world models, prediction and continual adaptation.",
+      "limitations": "Research-only world-model package with sensory event fusion, JEPA-style latent prediction, episodic memory and bounded rollback-safe adaptation. No production promotion or physical actuation.",
+      "example": "adaptive"
+    },
+    {
+      "id": "annx",
+      "name": "ANN-X",
+      "category": "Intelligence",
+      "status": "Research prototype",
+      "scope": "Living Network · v0.4.0",
+      "description": "Stateful micro-agents, sparse communication, local learning and structural adaptation.",
+      "limitations": "Independent agentic neural architecture with local learning and a bounded host acceptance policy. Replay and anchoring experiments have not established independent qualification.",
+      "example": "adaptive"
+    },
+    {
+      "id": "nerve",
+      "name": "NERVE",
+      "category": "Intelligence",
+      "status": "Research prototype",
+      "scope": "Collective intelligence & memory",
+      "description": "Sensor-driven agents, durable memory, coordinated learning and safe planning.",
+      "limitations": "Experimental repository supporting state estimation, memory gateway and bounded coordination. Current synthetic integrations do not establish generalized autonomous self-improvement.",
+      "example": "memory"
+    },
+    {
+      "id": "aslim",
+      "name": "ASLIM",
+      "category": "Intelligence",
+      "status": "Research programme",
+      "scope": "Federation & research governance",
+      "description": "Federated research, qualification, resource governance and central evidence records.",
+      "limitations": "Master research programme spanning the intelligence stack; keeps qualification and evidence separate from development.",
+      "example": "budget"
+    },
+    {
+      "id": "deepmed",
+      "name": "DeepMed",
+      "category": "Medical",
+      "status": "Research platform",
+      "scope": "DS-MedRL · 0.16.0-dev0",
+      "description": "Independent medical reasoning and rubric-guided reinforcement learning research.",
+      "limitations": "CPU engineering verification exists; full-scale GPU training and clinical deployment are not authorized. Native architecture and third-party-base research candidates are separately tracked.",
+      "example": "clinical"
+    },
+    {
+      "id": "deepbrain",
+      "name": "DeepBrain AI",
+      "category": "Neural",
+      "status": "CPU check passed",
+      "scope": "Clean-room brain foundation research",
+      "description": "Neural decoding, brain representation learning and governed neuro-AI research.",
+      "limitations": "Clean-room micro CPU pretraining smoke verification is recorded. Larger clean-room scaling presets remain blocked by compute and corpus availability. Noncommercial third-party weights are excluded from commercial models.",
+      "example": "signal"
+    },
+    {
+      "id": "clinicalos",
+      "name": "Clinical Intelligence OS",
+      "category": "Clinical platform",
+      "status": "Platform · governed",
+      "scope": "Clinical decision-support platform",
+      "description": "Multimodal analytical engines, clinical decision-support and digital twin workflows.",
+      "limitations": "Clinical decision-support architecture requires consent, tenant isolation, evidence provenance and clinician sign-off. This catalogue does not certify clinical deployment or expose patient endpoints.",
+      "example": "clinical"
+    },
+    {
+      "id": "deeptwin",
+      "name": "DeepTwin",
+      "category": "Clinical platform",
+      "status": "Research capability",
+      "scope": "Brain · Bio · Body · Mind",
+      "description": "Integrative digital twin research linking multimodal observations and hypothetical scenarios.",
+      "limitations": "Digital twin capability within Clinical Intelligence OS. Predictions are research hypotheses, not diagnoses or validated treatment guidance.",
+      "example": "signal"
+    },
+    {
+      "id": "deepmed-cpu-micro-transformer-v1",
+      "name": "DeepMed CPU Micro",
+      "category": "Medical",
+      "status": "Unit tested",
+      "scope": "26,592 parameters · causal transformer",
+      "description": "Proprietary synthetic pipeline-verification model.",
+      "limitations": "Registry status: UNIT_TESTED. Software verification only, no clinical use.",
+      "example": "clinical"
+    },
+    {
+      "id": "deepmed-tiny-hf-lora-smoke-v1",
+      "name": "DeepMed Tiny LoRA",
+      "category": "Medical",
+      "status": "Smoke verified",
+      "scope": "Tiny CausalLM + adapter smoke harness",
+      "description": "Local end-to-end synthetic verification harness.",
+      "limitations": "Registry indicates experimental verification; this is a smoke harness, not a released clinical model.",
+      "example": "clinical"
+    },
+    {
+      "id": "deepmed-native-rd",
+      "name": "DeepMed Native",
+      "category": "Medical",
+      "status": "Planned · no weights",
+      "scope": "Independent architecture track",
+      "description": "Native ANN-X, NERVE, AWIM and ASLIM hybrid specification.",
+      "limitations": "No trained weights exist per registry. Separate training approval required.",
+      "example": "clinical"
+    },
+    {
+      "id": "deepbrain-micro-cpu-v0",
+      "name": "DeepBrain Micro CPU",
+      "category": "Neural",
+      "status": "CPU check passed",
+      "scope": "0.15M nominal parameters · clean-room",
+      "description": "Proprietary clean-room pretraining smoke model.",
+      "limitations": "Registry: EXPERIMENTALLY_VALIDATED for CPU smoke verification only; research-only and deployment not authorized.",
+      "example": "signal"
+    },
+    {
+      "id": "deepbrain-xtiny-46m-v0",
+      "name": "DeepBrain Xtiny 46M",
+      "category": "Neural",
+      "status": "Blocked · training",
+      "scope": "46M nominal parameters · clean-room",
+      "description": "Declared scaling preset; full pretraining not completed.",
+      "limitations": "Registry: BLOCKED (DB-BLK-001). GPU compute and corpus required. Not authorized for deployment.",
+      "example": "signal"
+    },
+    {
+      "id": "deepbrain-tiny-50m-v0",
+      "name": "DeepBrain Tiny 50M",
+      "category": "Neural",
+      "status": "Blocked · training",
+      "scope": "50M nominal parameters · clean-room",
+      "description": "Declared scaling preset; full pretraining not completed.",
+      "limitations": "Registry: BLOCKED (DB-BLK-001). GPU compute and corpus required. Not authorized for deployment.",
+      "example": "signal"
+    },
+    {
+      "id": "deepbrain-small-66m-v0",
+      "name": "DeepBrain Small 66M",
+      "category": "Neural",
+      "status": "Blocked · training",
+      "scope": "66M nominal parameters · clean-room",
+      "description": "Declared scaling preset; full pretraining not completed.",
+      "limitations": "Registry: BLOCKED (DB-BLK-001). GPU compute and corpus required. Not authorized for deployment.",
+      "example": "signal"
+    },
+    {
+      "id": "deepbrain-base-130m-v0",
+      "name": "DeepBrain Base 130M",
+      "category": "Neural",
+      "status": "Blocked · training",
+      "scope": "130M nominal parameters · clean-room",
+      "description": "Declared scaling preset; full pretraining not completed.",
+      "limitations": "Registry: BLOCKED (DB-BLK-001). GPU compute and corpus required. Not authorized for deployment.",
+      "example": "signal"
+    },
+    {
+      "id": "deepbrain-large-354m-v0",
+      "name": "DeepBrain Large 354M",
+      "category": "Neural",
+      "status": "Blocked · training",
+      "scope": "354M nominal parameters · clean-room",
+      "description": "Declared scaling preset; full pretraining not completed.",
+      "limitations": "Registry: BLOCKED (DB-BLK-001). GPU compute and corpus required. Not authorized for deployment.",
+      "example": "signal"
+    },
+    {
+      "id": "deepmed-4b-candidate",
+      "name": "DeepMed 4B",
+      "category": "External-base research",
+      "status": "Blocked · training",
+      "scope": "Qwen3.5-4B · external base",
+      "description": "DeepMed research candidate; not an independently owned base model.",
+      "limitations": "Pinned external Qwen base. GPU training blocked; not a released DeepSynaps model.",
+      "example": "clinical"
+    },
+    {
+      "id": "deepmed-9b-candidate",
+      "name": "DeepMed 9B",
+      "category": "External-base research",
+      "status": "Blocked · training",
+      "scope": "Qwen3.5-9B · external base",
+      "description": "DeepMed research candidate; not an independently owned base model.",
+      "limitations": "Pinned external Qwen base. GPU training blocked; not a released DeepSynaps model.",
+      "example": "clinical"
+    },
+    {
+      "id": "medgemma-2-e4b-candidate",
+      "name": "MedGemma E4B candidate",
+      "category": "External-base research",
+      "status": "Blocked · training",
+      "scope": "MedGemma 2 E4B · external base",
+      "description": "DeepMed research candidate; not an independently owned base model.",
+      "limitations": "External gated weights, GPU and legal review holds. No commercial distribution or clinical use.",
+      "example": "clinical"
+    },
+    {
+      "id": "medgemma-2-26b-a4b-candidate",
+      "name": "MedGemma 26B candidate",
+      "category": "External-base research",
+      "status": "Blocked · training",
+      "scope": "MedGemma 2 26B A4B · external base",
+      "description": "DeepMed research candidate; not an independently owned base model.",
+      "limitations": "External gated weights, GPU and legal review holds. No commercial distribution or clinical use.",
+      "example": "clinical"
+    }
+  ]
+}
