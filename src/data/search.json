@@ -1,0 +1,118 @@
+{
+  "/": [
+    "Adaptive World Intelligence Model (AWIM)",
+    "Explore DeepSynaps research into AI that learns from sensor signals. See how AWIM combines prediction, memory and specialist agents."
+  ],
+  "/awim": [
+    "How AWIM works",
+    "Follow a signal through the proposed AWIM architecture, from sensing and prediction to feedback and evaluation."
+  ],
+  "/awim/simulator": [
+    "Adaptive learning simulator",
+    "Step through simulated sensor events. Compare the actions of an adaptive learner with a fixed policy and inspect the event history."
+  ],
+  "/nerve": [
+    "NERVE network explorer",
+    "Explore the specialist agents in NERVE and trace a learning loop through an interactive architecture diagram."
+  ],
+  "/research": [
+    "Research programmes",
+    "Browse DeepSynaps research on adaptive learning, specialist agents, physical intelligence and chip design."
+  ],
+  "/research/adaptive-learning": [
+    "Adaptive learning",
+    "Follow the four stages of a learning loop and see where observations, coordination and feedback enter the process."
+  ],
+  "/blogs": [
+    "AI research articles",
+    "Read guides to AWIM, NERVE, memory, digital twins and evaluation methods from the DeepSynaps AI Lab."
+  ],
+  "/about": [
+    "About the lab",
+    "Learn about the work of DeepSynaps AI Lab and ways to collaborate on adaptive intelligence research."
+  ],
+  "/academy": [
+    "DeepSynaps Academy",
+    "Explore education and training opportunities across the DeepSynaps research and clinical ecosystem."
+  ],
+  "/consultations": [
+    "Consultations and services",
+    "Explore DeepSynaps consultation options and contact the team about a project or service."
+  ],
+  "/privacy": [
+    "Privacy notice",
+    "Learn how DeepSynaps handles website and enquiry data and how to contact the team about privacy."
+  ],
+  "/ecosystem": [
+    "Applications and platforms",
+    "Explore the DeepSynaps ecosystem, from Clinical Intelligence OS to PerfFlux and chip design research."
+  ],
+  "/ecosystem/clinical-os": [
+    "Clinical Intelligence OS",
+    "Discover how DeepSynaps brings multimodal analysis and clinician review into one clinical workspace."
+  ],
+  "/ecosystem/chip-design": [
+    "Chip design research",
+    "Explore the lab’s research direction for hardware supporting adaptive intelligence."
+  ],
+  "/ecosystem/perfflux": [
+    "PerfFlux GPU optimisation",
+    "Explore PerfFlux and discuss an evaluation of GPU workloads, throughput and compute costs."
+  ],
+  "/ecosystem/niraxx": [
+    "Niraxx",
+    "Learn about Niraxx and photobiomodulation in the DeepSynaps ecosystem."
+  ],
+  "/ecosystem/academy": [
+    "Academy in the DeepSynaps ecosystem",
+    "Explore the role of education and professional training in the DeepSynaps ecosystem."
+  ],
+  "/ecosystem/syncwell": [
+    "SyncWell",
+    "Discover SyncWell, its place in the DeepSynaps ecosystem and how to enquire about the platform."
+  ],
+  "/ecosystem/peak-performance": [
+    "Peak Performance",
+    "Learn about the DeepSynaps performance programme and how to discuss a collaboration."
+  ],
+  "/blogs/what-is-deepsynaps-adaptive-intelligence": [
+    "What Is AWIM? Inside DeepSynaps AI Lab",
+    "Discover the vision behind DeepSynaps AI Lab, NERVE and human-centred adaptive intelligence."
+  ],
+  "/blogs/how-nerve-adaptive-loop-works": [
+    "How the AWIM Learning Loop Works",
+    "Follow the sensing, analyser, twin, agent, simulation and feedback pipeline."
+  ],
+  "/blogs/which-ai-models-power-nerve": [
+    "Which AI Models Power AWIM?",
+    "Explore agent-based orchestration, language models, signal processing, digital twins and evaluators."
+  ],
+  "/blogs/inter-agency-collaborative-working": [
+    "What Is Inter-Agency Collaborative Working?",
+    "A practical guide to coordinated working across healthcare, education, social care and the DeepSynaps NERVE architecture."
+  ],
+  "/blogs/how-awim-memory-and-skills-work": [
+    "How AWIM Remembers: Experience, Knowledge and Skills",
+    "Understand working memory, experience records, knowledge and reusable skills, and how they support the next task."
+  ],
+  "/blogs/digital-twins-deeptwin-and-worldcore": [
+    "Digital Twins, DeepTwin and WorldCore: What Is the Difference?",
+    "Separate observations, evolving representations and action-conditioned predictions in AWIM."
+  ],
+  "/blogs/how-awim-tests-self-improvement": [
+    "How AWIM Tests Self-Improvement",
+    "Follow a candidate improvement from task feedback to held-out evaluation, a controlled trial and a release decision."
+  ],
+  "/blogs/awim-and-clinical-intelligence-os": [
+    "AWIM and Clinical Intelligence OS",
+    "Understand the relationship between DeepSynaps AI Lab, AWIM, NERVE and Clinical Intelligence OS."
+  ],
+  "/blogs/applications-of-adaptive-intelligence": [
+    "Where Can Adaptive Intelligence Be Applied?",
+    "Understand the proposed applications across DeepSynaps products and research programmes."
+  ],
+  "/blogs/nerve-awim-adaptive-world-intelligence-research": [
+    "AWIM: A Bio-Inspired Adaptive World Intelligence Architecture",
+    "A formal architecture and research agenda for Hermes agents, persistent memory, typed decisions, predictive world models and optional hybrid quantum computation."
+  ]
+}

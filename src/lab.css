@@ -88,7 +88,7 @@ button:focus-visible,
 .lab-caption {
   font-size: 11px;
   line-height: 1.7;
-  color: #68778a;
+  color: #526278;
   margin: 30px 0 0;
 }
 .lab-button {
@@ -704,7 +704,7 @@ button:focus-visible,
 }
 .learning-node p {
   font-size: 10px;
-  color: #727e8e;
+  color: #556475;
   line-height: 1.5;
 }
 .flow-arrow {
@@ -725,7 +725,7 @@ button:focus-visible,
 }
 .learning-principles > div > span {
   font-size: 10px;
-  color: #6084b9;
+  color: #385d90;
   padding-top: 4px;
 }
 .learning-principles h3 {
@@ -749,11 +749,11 @@ button:focus-visible,
 }
 .tint-blue {
   --tint: #edf5ff;
-  --accent: #3976c6;
+  --accent: #20569b;
 }
 .tint-cyan {
   --tint: #ecfafd;
-  --accent: #1188a4;
+  --accent: #07647e;
 }
 .tint-purple {
   --tint: #f7eefe;
@@ -761,7 +761,7 @@ button:focus-visible,
 }
 .tint-green {
   --tint: #ebfaf4;
-  --accent: #168567;
+  --accent: #0d6a51;
 }
 .product-card {
   position: relative;
@@ -827,7 +827,7 @@ button:focus-visible,
 .product-card p {
   font-size: 13px;
   line-height: 1.75;
-  color: #637085;
+  color: #4b596e;
   margin: 0 0 23px;
 }
 .card-link {
@@ -900,7 +900,7 @@ button:focus-visible,
 .research-card p {
   font-size: 14px;
   line-height: 1.65;
-  color: #647186;
+  color: #4c5b70;
 }
 .research-card .research-description {
   font-size: 13px;

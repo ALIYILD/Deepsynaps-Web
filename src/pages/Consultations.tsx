@@ -246,11 +246,11 @@ export default function Consultations() {
                 </div>
 
                 <div>
-                  <label className="block text-[13px] font-medium text-ds-text-secondary uppercase tracking-[0.08em] mb-2">
+                  <label htmlFor="consult-service" className="block text-[13px] font-medium text-ds-text-secondary uppercase tracking-[0.08em] mb-2">
                     I'm interested in
                   </label>
                   <select
-                    name="service"
+                    id="consult-service" name="service"
                     required
                     defaultValue=""
                     className="form-control"
@@ -278,11 +278,11 @@ export default function Consultations() {
                 </div>
 
                 <div>
-                  <label className="block text-[13px] font-medium text-ds-text-secondary uppercase tracking-[0.08em] mb-2">
+                  <label htmlFor="consult-timeline" className="block text-[13px] font-medium text-ds-text-secondary uppercase tracking-[0.08em] mb-2">
                     Timeline
                   </label>
                   <select
-                    name="timeline"
+                    id="consult-timeline" name="timeline"
                     defaultValue="flexible"
                     className="form-control"
                   >
@@ -294,11 +294,11 @@ export default function Consultations() {
                 </div>
 
                 <div>
-                  <label className="block text-[13px] font-medium text-ds-text-secondary uppercase tracking-[0.08em] mb-2">
+                  <label htmlFor="consult-message" className="block text-[13px] font-medium text-ds-text-secondary uppercase tracking-[0.08em] mb-2">
                     Tell us about your case or project
                   </label>
                   <textarea
-                    name="message"
+                    id="consult-message" name="message"
                     required
                     rows={6}
                     placeholder="Patient population, condition, current protocols, what you're hoping to achieve..."
@@ -381,11 +381,11 @@ function Field({
 }) {
   return (
     <div>
-      <label className="block text-[13px] font-medium text-ds-text-secondary uppercase tracking-[0.08em] mb-2">
+      <label htmlFor={`consult-${name}`} className="block text-[13px] font-medium text-ds-text-secondary uppercase tracking-[0.08em] mb-2">
         {label} {required && <span className="text-ds-amber">*</span>}
       </label>
       <input
-        name={name}
+        id={`consult-${name}`} name={name}
         type={type}
         required={required}
         placeholder={placeholder}

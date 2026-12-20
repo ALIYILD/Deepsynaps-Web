@@ -30,7 +30,7 @@ function signal(){
  ${actions(button('start',T('Play','Başlat'),'play')+button('step',T('Step','Bir adım'),'evaluation')+button('restart',T('Restart','Sıfırla'),'reset')+button('trace',T('Export','Dışa aktar'),'download'))}
  <p id="signalStatus" role="status"></p>
  <div id="figures" class="lab-grid"></div></section></div>
- ${panel(T('How to read this run','Sonuçları yorumlama'),T('This educational predictor uses normalized least mean squares. Each forecast is made before updating a bounded weight on the last change. Compare root mean squared error against repeating the last observation. Lower is better. This exercise does not validate AWIM.','Bu eğitim modeli normalleştirilmiş en küçük ortalama kareler yöntemini kullanır. Her tahmin son değişimin ağırlığı güncellenmeden önce yapılır. Düşük hata daha iyidir. Bu deney AWIM doğrulaması değildir.')+actions(link('clients',T('Test the API','API’yi dene'))+link('papers',T('Methods','Yöntemler'),'research')))}`
+ ${panel(T('How to read this run','Sonuçları yorumlama'),T('This educational predictor uses normalized least mean squares. Each forecast is made before updating a bounded weight on the last change. Compare root mean squared error against repeating the last observation. Lower is better. This exercise does not validate AWIM.','Bu eğitim modeli normalleştirilmiş en küçük ortalama kareler yöntemini kullanır. Her tahmin son değişimin ağırlığı güncellenmeden önce yapılır. Düşük hata daha iyidir. Bu deney AWIM doğrulaması değildir.')+actions(link('start',T('My progress','İlerlemem'))+link('clients',T('Test the API','API’yi dene'))+link('papers',T('Methods','Yöntemler'),'research')))}`
 }
 function setupSignal(root){
  const $=id=>root.querySelector('#'+id),cmd=k=>root.querySelector('[data-cmd='+k+']')
@@ -78,7 +78,7 @@ function setupSignal(root){
  catch{stop();$('signalStatus').textContent=T('No accessible gamepad. Try a recording or the touch lab.','Oyun kolu bulunamadı. Kayıt veya dokunma deneyini seçin.');return}
  }
  if(count>=input.length)return stop()
- count++;show()
+ count++;if(count===11||count===41)journeyMark('step');show()
  if(count>=($('mode').value==='pad'?2000:input.length))stop()
  }
  $('mode').onchange=init
@@ -115,6 +115,8 @@ function clients(){
  ${panel(T('Check server parity','Sunucu karşılaştırması'),`<p>${T('This test sends only the ten synthetic readings shown here. Both clients also support remote(samples). Never send personal or medical signals.','Test yalnızca gösterilen on yapay ölçümü gönderir. Her iki istemci remote(samples) işlevini destekler. Kişisel veya tıbbi veri göndermeyin.')}</p><pre class="output">curl -fsS https://deepsynaps.ai/.netlify/functions/signal \\\n  -H 'Content-Type: application/json' \\\n  -d '{"samples":${JSON.stringify(demo)},"rate":0.25}'</pre>${actions(button('parity',T('Compare predictions','Tahminleri karşılaştır'),'play')+link('studio',T('Catalogue tools','Katalog araçları')))}<pre class="output" role="status" id="parity">${T('Local result','Yerel sonuç')} · ${predict(demo).next}</pre>`)}`
 }
 const milestones=[
+ ['15','Guided practice','A first prediction and five local milestones.','İlk tahmin ve beş yerel hedef.'],
+ ['14','Mobile tools','Improved navigation, playback and saved team plans.','Gezinme, oynatma ve kayıtlı ekip planları.'],
  ['13','DS Signal 1.0','Local and hosted numeric predictor, private benchmark and SDKs.','Yerel tahmin modeli, API, özel test ve yazılım kitleri.'],
  ['12','Sensor Lab','Local signal experiments, guided lessons and evidence dashboard.','Yerel sinyal deneyleri, dersler ve araştırma paneli.'],
  ['11','Arena v2','Matched synthetic targets across 450 configurations.','450 yapılandırmada aynı yapay hedeflerle karşılaştırma.'],
@@ -136,7 +138,7 @@ function portfolio(){
  panel(T('Best public-seed runs','En iyi yerel sonuçlar'),tasks.map((name,i)=>{
  const best=valid.filter(c=>c.task===i).map(c=>[c,score(c)]).sort((a,b)=>b[1]-a[1])[0]
  return `<a class="hit" href="#arena/${best?code(best[0]):i+'-3-30-50'}"><span>M${i+1} · ${T(name,['Öğrenme','Bellek','Gelişim','Uyum','İş birliği','Bütünleşme'][i])}</span><strong>${best?best[1].toFixed(3):T('Try','Dene')} ↗</strong></a>`
- }).join('')+actions(link('rewards',T('Milestones','Başarılar'))+link('bounties',T('Bounties','Araştırma çağrıları'))+link('teams',T('Credit planning','Kredi planlama'))))
+ }).join('')+actions(link('start',T('My progress','İlerlemem'))+link('rewards',T('Milestones','Başarılar'))+link('bounties',T('Bounties','Araştırma çağrıları'))+link('teams',T('Credit planning','Kredi planlama'))))
 }
 function teams(){
  return title('teams',T('Estimates saved in this browser. Use aliases only. No invitations, permissions, credits or charges are created.','Tahminler bu tarayıcıda saklanır. Yalnızca takma ad kullanın. Davet, yetki, kredi veya ödeme oluşturulmaz.'))+
@@ -208,7 +210,7 @@ function plan(root){
 function papers(){
  return title('papers',T('Reproducible technical notes · educational demonstrations, without peer review.','Tekrarlanabilir teknik notlar · hakem değerlendirmesi yapılmamış eğitim örnekleri.'))+
  panel(T('01 · Can the next sample be estimated?','01 · Bir sonraki değer tahmin edilebilir mi?'),T('Run each 180-point sequence with learning rate 0.25. The reference predicts the last observed value. Errors are calculated before each update. Lower RMSE wins.','Her 180 örnekli diziyi 0,25 öğrenme oranıyla çalıştırın. Referans son gözlemi kullanır. Hatalar güncelleme öncesi hesaplanır. Düşük hata daha iyidir.')+
- `<div class="tablewrap"><table class="table"><thead><tr><th>${T('Trace','Sinyal')}</th><th>Signal RMSE</th><th>${T('Reference','Referans')}</th></tr></thead><tbody>${['shift','wave','pulse','noise'].map((k,i)=>{const r=predict(sample(k));return `<tr><td>${T(k,['Değişim','Dalga','Darbe','Düzensiz'][i])}</td><td>${r.rmse.toFixed(4)}</td><td>${r.baseline.toFixed(4)}</td></tr>`}).join('')}</tbody></table></div>`+
+ `<div class="tablewrap" role="region" tabindex="0" aria-label="${T('Forecast errors','Tahmin hataları')}"><table class="table"><thead><tr><th>${T('Trace','Sinyal')}</th><th>Signal RMSE</th><th>${T('Reference','Referans')}</th></tr></thead><tbody>${['shift','wave','pulse','noise'].map((k,i)=>{const r=predict(sample(k));return `<tr><td>${T(k,['Değişim','Dalga','Darbe','Düzensiz'][i])}</td><td>${r.rmse.toFixed(4)}</td><td>${r.baseline.toFixed(4)}</td></tr>`}).join('')}</tbody></table></div>`+
  actions(button('reproduce',T('Export results','Sonuçları indir'),'download')+link('signal',T('Repeat experiment','Deneyi tekrarla'))))+
  panel(T('02 · Memory after a reversal','02 · Değişim sonrası bellek'),T('Vary only recall. Match the agent count, learning rate and seeds. Public challenge scores describe synthetic signals. Private trials use a separate seed set and remain subject to review.','Yalnızca bellek oranını değiştirin. Ajan sayısı, öğrenme oranı ve başlangıç değerlerini sabit tutun. Özel testler ayrı diziler kullanır ve inceleme gerektirir.')+
  actions(link('arena/1-3-30-50',T('Run M2','M2 deneyi'))+link('forum/1',T('Discuss','Tartış'))+button('paper',T('Propose paper','Makale öner'),'research')))

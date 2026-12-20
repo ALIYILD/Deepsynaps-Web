@@ -16,11 +16,11 @@ export function Brand({ onNavigate }: { onNavigate?: () => void }) {
       to="/"
       onClick={onNavigate}
       className="lab-brand"
-      aria-label="DeepSynaps AI Lab home"
+      title="DeepSynaps AI Lab home"
     >
       <img src="/deepsynaps-symbol.svg" width="42" height="42" alt="" />
       <span>
-        <strong>DeepSynaps</strong>
+        <strong>DeepSynaps</strong>{" "}
         <small>AI LAB</small>
       </span>
     </Link>
