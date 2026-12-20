@@ -1,0 +1,18 @@
+#sidebar a[data-page=signal]{--ink:#38f0bf}
+#sidebar a[data-page=portfolio]{--ink:#ffa2dd}
+#sidebar a[data-page=teams]{--ink:#fcca6e}
+.ds-signal{display:grid;grid-template-columns:minmax(240px,0.76fr) minmax(0,1.24fr);gap:16px}
+.signal-live{background:radial-gradient(ellipse at right top,#39247677,transparent 70%),linear-gradient(#0b2431,#0c152a)}
+.ds-number{font-size:clamp(32px,4vw,56px);color:#4ff3d4;letter-spacing:-.045em;font-weight:750;font-variant-numeric:tabular-nums}
+#signalChart{width:100%;display:block;background:#060e20;border-radius:13px;margin:14px 0}
+#platform-root .panel{margin:12px 0;min-width:0;overflow-wrap:anywhere}
+#platform-root .lab-split,#platform-root .lab-tiles{margin:0}
+#platform-root .field>*{width:100%;min-width:0}
+#platform-root .output{white-space:pre-wrap;overflow-wrap:anywhere}
+#platform-root .hit{display:flex;justify-content:space-between;align-items:center;padding:14px;min-height:46px;text-align:left;text-decoration:none;gap:10px;margin:7px 0}
+#platform-root .hit strong{color:#50f6df;white-space:nowrap}
+#platform-root .cm-tabs button{padding:8px 14px;min-height:42px}
+#platform-root .buttons{margin:16px 0 6px}
+#platform-root a{text-decoration:none}
+#platform-root .lab-metric strong{font-size:clamp(17px,2.1vw,24px);font-variant-numeric:tabular-nums}
+@media(max-width:840px){.ds-signal{grid-template-columns:1fr;gap:0}.signal-live{grid-row:1}#platform-root .buttons{gap:6px}#platform-root .outline{min-height:44px;padding:9px 11px}}

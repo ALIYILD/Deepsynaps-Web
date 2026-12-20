@@ -57,8 +57,8 @@ function results(root){
  const against=rival?'setup '+code(rival):'baseline'
  const same=rival&&code(rival)===code(current)
  root.querySelector('#cm-result').innerHTML=tag('M'+(current.task+1)+' · '+(saved?'Saved run':'Preview'))+`<div class="cm-figure">${score(current).toFixed(3)}<small> / 100</small></div><p>${delta>=0?'+':''}${delta.toFixed(3)} vs ${against} · ${metrics[current.task]}</p>${rival?'<p>'+ (same?'Change one setting to challenge this score.':'Your score '+(delta>0?'beats':delta<0?'trails':'ties')+' the selected setup.')+'</p>'+buttons(act('leave','End comparison','reset')):''}${plot(current)}<p><b style="color:#37edcf">Prediction</b> · <b style="color:#c6aaff">Target</b> · seed 71</p>
- ${buttons(act('data','Sensor JSON','download')+act('share','Copy setup','copy')+(saved?act('publish','Post score','evaluation')+act('review','Submit evidence','collaborate'):''))}
- <p role="status" id="cm-status">${saved?'Posting shares only the four settings and score. Identical setups share one board entry.':'Run to save your setup and unlock score posting.'}</p>`
+ ${buttons(act('data','Sensor JSON','download')+act('share','Copy setup','copy')+(saved?act('publish','Post score','evaluation')+act('blind','Private evaluation','nerve')+act('review','Submit evidence','collaborate'):''))}
+ <p role="status" id="cm-status">${saved?'Posting shares only the four settings and score. Identical setups share one board entry. Private evaluation sends settings only and returns a receipt for 24 hidden trials. No credit or model approval.':'Run to save your setup and unlock score posting.'}</p>`
  root.querySelector('#cm-history').innerHTML=runs.length?historyRows(runs.slice(0,6)):'<p>Saved results will appear here.</p>'
 }
 function historyRows(list,shared=false){return list.map((c,i)=>`<button class="hit" data-op="${shared?'face':'load'}${code(c)}"><span>${shared?'#'+(i+1)+' · ':''}${tasks[c.task]} · ${c.agents} agents · ${c.rate}% learning · ${c.memory}% recall</span><b>${score(c).toFixed(3)} ↗</b></button>`).join('')}
@@ -71,7 +71,7 @@ function bounties(){
 }
 function rewards(){
  const done=new Set(runs.map(c=>c.task)),better=runs.some(c=>score(c)>score({...c,agents:1,rate:15,memory:0}))
- return block('Rewards','Practice milestones stay in this browser. They carry no cash value and never change a billing balance.',`<section class="panel cm-feature">${tag('Local progress')}<div class="cm-figure">${done.size} / 6</div><progress max="6" value="${done.size}"></progress><p>${esc(profile||'Explorer')} · ${runs.length} distinct saved setups</p>${buttons(link('arena','Try another challenge','play')+act('portfolio','Export portfolio','download'))}</section><div class="grid">${[['First signal',runs.length>0,'Save an experiment.'],['Baseline breaker',better,'Beat the default single learner.'],['All six',done.size===6,'Save a run in each challenge.']].map(([title,on,d],i)=>card(i,on?'Earned locally':'Locked',title,d,link('arena','Explore'))).join('')}</div><div class="panel"><h2>Contribution credits</h2><p>Future credits would be non-transferable and subject to review, eligibility and monthly limits. No credits are being issued. Practice scores are separate from verified research contributions.</p>${buttons(link('bounties','See proposed awards','pilots')+link('account','Account & credits'))}</div>`)
+ return block('Rewards','Practice milestones stay in this browser. They carry no cash value and never change a billing balance.',`<section class="panel cm-feature">${tag('Local progress')}<div class="cm-figure">${done.size} / 6</div><progress max="6" value="${done.size}"></progress><p>${esc(profile||'Explorer')} · ${runs.length} distinct saved setups</p>${buttons(link('arena','Try another challenge','play')+act('portfolio','Export portfolio','download'))}</section><div class="grid">${[['First signal',runs.length>0,'Save an experiment.'],['Baseline breaker',better,'Beat the default single learner.'],['All six',done.size===6,'Save a run in each challenge.']].map(([title,on,d],i)=>card(i,on?'Earned locally':'Locked',title,d,link('arena','Explore'))).join('')}</div><div class="panel"><h2>Contribution credits</h2><p>Future credits would be non-transferable and subject to review, eligibility and monthly limits. No credits are being issued. Practice scores are separate from verified research contributions.</p>${buttons(link('bounties','See proposed awards','pilots')+link('account','Account & credits')+link('portfolio','Contributor profile')+link('teams','Plan credits','pilots'))}</div>`)
 }
 function market(){
  return block('Marketplace','Explore free research tools or propose a community resource for review.',`<div class="grid">${card(0,'Free · Dataset','Synthetic signal generator','Download 180 labelled samples with predictions and reproducible settings.',act('data','Download JSON','download'))}${card(2,'Free · Template','Multi-agent learner','Experiment with five local learners and memory recovery.',act('template','Load template','playground'))}${card(1,'Free · Developer','Model catalogue','Use machine-readable research metadata in your own tools.',link('developers','Open API'))}</div><section class="panel"><h2>Propose a listing</h2><p>Submit a public link and licensing information for a tool, dataset or simulator. No paid listings, file uploads or automatic publication.</p>${buttons(act('listing','Submit resource','applications'))}</section>`)
@@ -134,6 +134,7 @@ async function shared(root){
  el.innerHTML=data.entries.length?historyRows(data.entries,true):'<p>No published setups yet. Run a challenge and post the first score.</p>'
  }catch{el.textContent='The shared board is unavailable. Local experiments and rankings still work.'}
 }
+window.addEventListener('ds-profile',()=>{profile=read('name','')})
 const sections={community:home,arena,leaderboard:board,bounties,rewards,contribute:form,enterprise,marketplace:market}
 export function mount(root,page){
  if(!root.isConnected)return
@@ -167,6 +168,19 @@ export function mount(root,page){
  if(op==='share')copy(location.origin+location.pathname+'#arena/'+code(current))
  if(op==='portfolio')download('hub-portfolio.json',{alias:profile,results:runs.map(record)})
  if(op==='reload')shared(root)
+ if(op==='blind'){
+ const c={...current},key=code(c),status=root.querySelector('#cm-status')
+ b.disabled=true;status.textContent='Evaluating against a private synthetic test set…'
+ try{
+ const res=await fetch('/.netlify/functions/blind',{method:'POST',headers:{'Content-Type':'text/plain'},body:key,signal:AbortSignal.timeout(14000)})
+ const value=await res.json()
+ if(!res.ok||value.configuration!==key||value.trials!==24||value.publicScore!==score(c))throw Error()
+ const receipts=read('receipts',{})
+ receipts[key]=value;save('receipts',receipts)
+ status.innerHTML='24 trials complete · '+esc(value.receipt)+' · Results held for operator review. '+act('receipt','Download receipt','download')
+ }catch{b.disabled=false;status.textContent='Evaluation could not be confirmed. Retry this setup later.'}
+ }
+ if(op==='receipt')download('evaluation-receipt.json',read('receipts',{})[code(current)]||{reference:'ds-blind-1-'+code(current)})
  if(op==='publish'){
  const el=root.querySelector('#cm-status'),c={...current}
  b.disabled=true;el.textContent='Recalculating on the server…'
@@ -176,7 +190,7 @@ export function mount(root,page){
  el.innerHTML='Configuration ranked. <a class="source" href="#leaderboard">See leaderboard →</a>'
  }catch{el.textContent='Score posting could not be confirmed. Your local run is unchanged.';b.disabled=false}
  }
- if(op==='review')prepare('Research',tasks[current.task]+' · '+code(current),JSON.stringify({...record(current),comparedWith:opponent?record(opponent):undefined},null,2)+'\n\nWhat I observed — \nLimitations — ')
+ if(op==='review')prepare('Research',tasks[current.task]+' · '+code(current),JSON.stringify({...record(current),receipt:read('receipts',{})[code(current)]?.receipt,comparedWith:opponent?record(opponent):undefined},null,2)+'\n\nWhat I observed — \nLimitations — ')
  if(op.startsWith('apply'))prepare('Research',topics[i],prompts[i]+'\n\nMethod — \nResults — \nLimitations — ')
  if(op==='discuss')prepare('Discussion','How much memory is enough?')
  if(op==='paper')prepare('Paper','Research paper proposal')
@@ -186,7 +200,7 @@ export function mount(root,page){
  if(op.startsWith('plan'))prepare('Credit interest',plans[i][0]+' credit pack',root.querySelector('#cm-volume').value+' monthly requests × '+root.querySelector('#cm-cost').value+' credits per request. Please advise on availability.')
  if(op==='save')download('deepsynaps-brief.json',Object.fromEntries(new FormData(b.form)))
  if(op==='again')mount(root,page)
- if(op==='forget'&&confirm('Clear your alias and saved experiments from this browser? Shared public scores are unaffected.')){runs=[];profile='';save('runs',[]);save('name','');mount(root,page)}
+ if(op==='forget'&&confirm('Clear your alias and saved experiments from this browser? Shared public scores are unaffected.')){runs=[];profile='';save('runs',[]);save('name','');save('receipts',{});mount(root,page)}
  }
 }
 export function fromLink(k){const c=decode(k);if(c){opponent=null;current=c}}
