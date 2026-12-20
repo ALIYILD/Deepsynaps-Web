@@ -14,7 +14,7 @@ const offers=[
  ['Sensor feasibility study','Request a quote','Assess a non-clinical use case and design a reproducible benchmark.'],
  ['Founding research partner','Request a proposal','Plan joint research, milestones, ownership and publication rights.']]
 const plans=[['Developer',10,1000],['Researcher',45,5000],['Professional',80,10000]]
-const rooms=[['community','Community'],['arena','Arena'],['leaderboard','Leaderboard'],['bounties','Bounties'],['rewards','Rewards'],['contribute','Contribute'],['marketplace','Marketplace'],['enterprise','Enterprise']]
+const rooms=[['community','Community'],['forum','Forum'],['arena','Arena'],['leaderboard','Leaderboard'],['bounties','Bounties'],['rewards','Rewards'],['contribute','Contribute'],['marketplace','Marketplace'],['enterprise','Enterprise']]
 const palettes=['#36f3c4','#63bcff','#bb9aff','#ff9962','#ff8ecc','#f4d167']
 const icons=['play','nerve','check','evaluation','models','architecture']
 const service='/.netlify/functions/arena'
@@ -36,7 +36,7 @@ function home(){
  return block('Community lab','Build a sensor experiment, compare your result and share what you learned.',`
  <section class="panel cm-feature">${tag('Featured challenge  /  M2')}<h2>Can a learner adapt<br>without forgetting?</h2><p>Reverse the signal, restore it and measure what the learner remembers. Start free in your browser.</p>${buttons(act('task1','Enter the Arena','play',true)+link('leaderboard','View rankings','playground')+link('enterprise','Sponsor a challenge','pilots'))}</section>
  <div class="heading"><h2>Six intelligence challenges</h2></div><div class="grid">${tasks.map((t,i)=>card(i,'M'+(i+1),t,objectives[i],act('task'+i,'Try challenge',icons[i]))).join('')}</div>
- <div class="heading"><h2>Work together</h2></div><div class="grid">${card(2,'Discussion','How much memory is enough?','Send a question or a finding for moderator review. Include a configuration ID so others can reproduce it.',act('discuss','Join discussion','collaborate'))}${card(1,'Research papers','Publish a method','Read the lab library or propose a paper with a public link, a method and its limitations.',link('research','Library')+act('paper','Propose paper','research'))}${card(3,'Collaboration','Find a research partner','Tell us which challenge you work on and what expertise would help.',act('partner','Find collaborators','applications'))}</div>
+ <div class="heading"><h2>Work together</h2></div><div class="grid">${card(2,'Discussion','How much memory is enough?','Send a question or a finding for moderator review. Include a configuration ID so others can reproduce it.',link('forum/1','Join discussion','collaborate'))}${card(1,'Research papers','Publish a method','Read the lab library or propose a paper with a public link, a method and its limitations.',link('research','Library')+act('paper','Propose paper','research'))}${card(3,'Collaboration','Find a research partner','Tell us which challenge you work on and what expertise would help.',act('partner','Find collaborators','applications'))}</div>
  <div class="heading"><h2>Contributor profile</h2></div><section class="panel"><p>Stored on this browser only. Public rankings identify configurations, never your name.</p><form id="profile" class="buttons"><input class="search" name="alias" maxlength="36" required aria-label="Contributor alias" placeholder="Choose an alias" value="${esc(profile)}"><button class="primary">Save alias</button></form><p>${runs.length} saved runs · ${new Set(runs.map(c=>c.task)).size} of 6 challenges tried</p>${buttons(link('rewards','My progress','pilots')+link('account','Account access','collaborate')+act('forget','Clear local profile & runs','reset'))}</section>`)}
 function arena(){
  return block('Intelligence Arena','Sensor lab and model factory · Configure a small online learner. No account or real-world data required.',`
@@ -107,7 +107,7 @@ function form(){
  <label class="cm-check"><input type="checkbox" name="permission" value="review" required> I can share this material for review and agree to be contacted about it. Any publication, commercial use or award requires separate agreement.</label>
  <div class="buttons"><button class="primary" type="submit">Send to DeepSynaps</button>${act('save','Download draft','download').replace('<button ','<button type="button" ')}</div><p role="status" id="cm-confirm"></p></form>`)
 }
-function prepare(category,title,message=''){
+export function prepare(category,title,message=''){
  kind=category;subject=title;notes=message;go('contribute')
 }
 async function sendForm(ev){

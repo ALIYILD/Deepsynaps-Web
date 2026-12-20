@@ -1,0 +1,29 @@
+#sidebar a[data-page=deepy]{--ink:#bf97ff}
+#sidebar a[data-page=studio]{--ink:#65baff}
+#sidebar a[data-page=academy]{--ink:#ffd067}
+#sidebar a[data-page=forum]{--ink:#ff8bcc}
+.lab-tools{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0 12px}
+.lab-tools a,#lab-root a{text-decoration:none}
+.lab-tools a{min-height:44px}
+#lab-root .cm-tabs{margin-bottom:18px}
+.lab-split,.lab-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#lab-root>.panel,.lab-tiles,.lab-grid{margin:18px 0}
+.lab-card{display:flex;flex-direction:column;border-top:2px solid #37d9cb}
+.lab-card:nth-child(2n){border-top-color:#9d78ff}
+.lab-card:nth-child(3n){border-top-color:#52abff}
+.lab-card .buttons{margin-top:auto;padding-top:14px}
+#lab-root .hit{min-height:48px;margin:7px 0;text-align:left;white-space:normal;line-height:1.55;gap:12px}
+#lab-root .hit b{color:#49e6ca}
+.lab-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.lab-metric{display:flex;flex-direction:column;text-align:left;border-radius:14px;border:1px solid #284368;padding:18px;gap:7px;background:radial-gradient(ellipse at 0 0,#19444c,#0c172b 75%);color:#b9cce2}
+.lab-metric strong{font-size:clamp(18px,2.3vw,27px);color:#47f3d2}
+.lab-metric[aria-pressed=true]{border-color:#38ffdc;box-shadow:0 0 16px #17ffdd20}
+#pad{width:100%;height:auto;display:block;touch-action:none;border:1px solid #388d94;background:linear-gradient(#122043,#071120);border-radius:12px;cursor:crosshair}
+#lab-root .field>*{width:100%;box-sizing:border-box}
+#lab-root .board-data{width:100%;color:#83f7e1;font-weight:600}
+#lab-root .cm-check{margin:18px 0}
+#lab-root .output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:450px;overflow:auto}
+#lab-root .notice{white-space:pre-line;overflow-wrap:anywhere}
+#lab-print{display:none}
+@media(max-width:790px){.lab-split,.lab-tiles{grid-template-columns:1fr}.lab-tools a{flex:1 1 135px;justify-content:center}.lab-metric{padding:14px}#lab-root .panel{padding:16px}}
+@media print{body:has(#lab-print)>*:not(#lab-print){display:none!important}body:has(#lab-print){background:white!important;color:black!important}#lab-print{display:block;border:3px solid #207e83;padding:32px}#lab-print *{color:black!important;line-height:1.45}}
