@@ -77,7 +77,7 @@ function studio(){
  box('Build a request',`<div class="field"><label for="filter-model">Model ID</label><select id="filter-model">${all.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</select></div>
  <div class="field"><label for="runtime">Language</label><select id="runtime"><option>Python</option><option>JavaScript</option><option>cURL</option></select></div><pre class="output" id="source-code"></pre>${actions(btn('test','Run catalogue request')+btn('snippet','Save example','download')+btn('copyCode','Copy code','copy'))}
  <p role="status" id="timing">The test uses browser fetch. Examples run in your own environment.</p><pre class="output" id="response-studio" hidden></pre>`)+
- box('Run on your own machine',actions(a('developers','API reference')+a('account','API keys','pilots')+'<a class="outline" data-hue="download" href="sensor.mjs" download>Download benchmark module</a>')+'<p>Requests here read public metadata. Timing covers this tab only. Inference, billing and private keys remain disabled.</p>')
+ box('Run on your own machine',actions(a('clients','Signal API & SDKs','play')+a('developers','API reference')+a('account','API keys','pilots')+'<a class="outline" data-hue="download" href="sensor.mjs" download>Download benchmark module</a>')+'<p>Requests here read public metadata. Timing covers this tab only. Inference, billing and private keys remain disabled.</p>')
 }
 function studioEvents(root){
  const get=id=>root.querySelector('#'+id)
@@ -111,7 +111,7 @@ function evidence(){
  return heading('Research dashboard','Track public benchmark activity alongside the evidence required for each research goal.')+
  `<div class="lab-grid">${row('Recorded events','349')}${row('Research targets','6')}${row('Public configurations','450 possible')}</div>
  <p>Replay uses a recorded synthetic run. Board counts are fetched from the shared Arena. A public score cannot establish a production or clinical claim.</p>
- ${actions(a('observatory/89','Inspect decision 89','observatory')+a('evaluation','Release criteria','evaluation')+btn('refresh','Refresh board','reset'))}
+ ${actions(a('observatory/89','Inspect decision 89','observatory')+a('evaluation','Release criteria','evaluation')+a('papers','Research notes','research')+btn('refresh','Refresh board','reset'))}
  <div class="lab-tiles">${goals.map(([id,t,d],i)=>card(id+' · '+t,d,`<div class="board-data" data-task="${i}">Reading shared board…</div>${a('arena/'+i+'-3-30-50','Try benchmark','playground')}`)).join('')}</div>
  ${box('Independent acceptance','<p>This dashboard has no signed acceptance evidence for AWIM or ANN-X. All six goals remain unverified here. Activity counts describe public experiments only.</p>'+btn('report','Download snapshot','download'))}`
 }
