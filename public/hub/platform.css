@@ -59,3 +59,11 @@
 #path-meter{width:100%;accent-color:#45f1cf}
 #path-focus{background:none;border:0;padding:0;min-height:44px;color:#75e6ff;font:inherit}
 @media(max-width:860px){.path-grid{grid-template-columns:minmax(0,1fr)}.path-intro{padding:16px}}
+#sidebar a[data-page=account]{--ink:#a59bff}
+#member-content .panel{margin-block:18px;min-width:0}
+#member-content p{line-height:1.65;overflow-wrap:anywhere}
+#member-content textarea{display:block;width:100%;min-height:105px;margin:14px 0;font-size:16px}
+#member-content .output{white-space:pre-wrap;overflow-wrap:anywhere}
+#member-content [hidden]{display:none}
+#member-content .buttons{margin:16px 0}
+#member-message{color:#92f7e2}
