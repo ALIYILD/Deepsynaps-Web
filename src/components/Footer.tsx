@@ -16,6 +16,7 @@ export function Footer() {
           <div>
             <h3>Explore</h3>
             <ul>
+              <li><a href="/hub/">AI Hub</a></li>
               <li>
                 <Link to="/research">Research</Link>
               </li>

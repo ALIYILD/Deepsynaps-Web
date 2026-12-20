@@ -37,6 +37,7 @@ export function Header() {
         <div className="lab-nav-inner">
           <Brand onNavigate={() => setOpen(false)} />
           <nav className="desktop-nav" aria-label="Main navigation">
+            <a href="/hub/">AI Hub</a>
             {links.map((link) => (
               <NavLink key={link.label} to={link.href}>
                 {link.label}
@@ -70,6 +71,7 @@ export function Header() {
               }
             }}
           >
+            <a href="/hub/" onClick={() => setOpen(false)}>AI Hub</a>
             {links.map((link) => (
               <Link
                 key={link.label}
