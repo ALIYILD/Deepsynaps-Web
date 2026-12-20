@@ -16,7 +16,7 @@ export function simulate(c,seed=71){
   const stage=Math.floor(i/60),x=random()*2,target=[.85,-.65,.85][stage]*x
   if(i===60)saved.push(...w)
   if(i===120)w.forEach((a,j)=>w[j]=a*(1-m)+saved[j]*m)
-  const sample=w.map((a,j)=>x+random()*(c.task===4||c.task===5?.9:.2)*(1+j*.12))
+  const sample=Array.from({length:5},(a,j)=>x+random()*(c.task===4||c.task===5?.9:.2)*(1+j*.12))
   const y=w.reduce((sum,a,j)=>sum+a*sample[j],0)/w.length
   rows.push({i,stage,x,target,prediction:y,error:(target-y)**2})
   w.forEach((a,j)=>w[j]+=c.rate/100*(1-j*.09)*(target-a*sample[j])*sample[j])

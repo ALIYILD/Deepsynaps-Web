@@ -4,7 +4,7 @@ const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Contro
 export default async function arena(req){
  const url=new URL(req.url)
  const live=url.origin==='https://deepsynaps.ai'
- const store=getStore({name:live?'hub-arena-v1':'hub-arena-preview-v1',consistency:'strong'})
+ const store=getStore({name:live?'hub-arena-v2':'hub-arena-preview-v2',consistency:'strong'})
  try{
   if(req.method==='GET'){
    const task=url.searchParams.get('task')

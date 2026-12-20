@@ -20,3 +20,10 @@ test('Reproducible six-task board with bounded inputs',()=>{
  assert.equal(ids.size,450)
  for(const s of ['','2-1-5-0-0','3-0-1-1','4-5-30-1000','8-3-5-25','3-3-5-25\n'])assert.equal(decode(s),null)
 })
+test('All participants and baselines receive identical target signals',()=>{
+ tasks.forEach((_,task)=>{
+  const signals=agents=>simulate({task,agents,rate:30,memory:50}).rows.map(r=>[r.x,r.target])
+  assert.deepEqual(signals(1),signals(3))
+  assert.deepEqual(signals(1),signals(5))
+ })
+})

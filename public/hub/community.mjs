@@ -18,10 +18,10 @@ const rooms=[['community','Community'],['arena','Arena'],['leaderboard','Leaderb
 const palettes=['#36f3c4','#63bcff','#bb9aff','#ff9962','#ff8ecc','#f4d167']
 const icons=['play','nerve','check','evaluation','models','architecture']
 const service='/.netlify/functions/arena'
-let sessionOnly=false
-function read(k,d){try{return JSON.parse(localStorage.getItem('ds-hub-'+k))??d}catch{return d}}
-function save(k,v){try{localStorage.setItem('ds-hub-'+k,JSON.stringify(v))}catch{sessionOnly=true;toast('Storage unavailable. This change lasts only in this tab.')}}
-let runs=read('runs',[]).filter?.(validRun)||[],profile=read('name',''),current=runs[0]||{task:1,agents:3,rate:30,memory:50},subject='Evaluation',notes='',kind='Research',draft=null
+let sessionOnly=false,opponent=null
+function read(k,d){try{return JSON.parse(localStorage.getItem('ds-hub-v2-'+k))??d}catch{return d}}
+function save(k,v){try{localStorage.setItem('ds-hub-v2-'+k,JSON.stringify(v))}catch{sessionOnly=true;toast('Storage unavailable. This change lasts only in this tab.')}}
+let runs=read('runs',[]).filter?.(validRun)||[],profile=read('name',''),current=runs[0]||{task:1,agents:3,rate:30,memory:50},subject='Evaluation',notes='',kind='Research'
 function validRun(c){return c&&decode(code(c))}
 const act=(id,label,icon='play',primary=false)=>`<button class="${primary?'primary':'outline'}" data-hue="${icon}" data-op="${id}">${glyph(icon)}${esc(label)}</button>`
 const link=(route,label,icon='models')=>`<a class="outline" data-hue="${icon}" href="#${route}">${glyph(icon)}${esc(label)}</a>`
@@ -49,19 +49,22 @@ function plot(c){
  return `<svg class="cm-plot" viewBox="0 0 540 206" role="img" aria-label="Seed 71, teal predictions against purple targets across three signal phases"><path d="M180 0V185M360 0V185M0 98H540" stroke="#395176" stroke-dasharray="4 5"/><path d="${path('target')}" stroke="#be9bff" stroke-width="2" fill="none"/><path d="${path('prediction')}" stroke="#2df3cc" stroke-width="1.7" fill="none"/><g fill="#c0cee8" font-size="15" text-anchor="middle"><text x="90" y="201">Learn</text><text x="270" y="201">Reverse</text><text x="450" y="201">Recall</text></g></svg>`
 }
 const baseline=()=>({task:current.task,agents:1,rate:15,memory:0})
-const record=c=>({benchmark:'DS-sensor-v1',configuration:code(c),settings:c,task:tasks[c.task],score:score(c),seeds:[71,191,277,991]})
+const record=c=>({benchmark:'DS-sensor-v2',configuration:code(c),settings:c,task:tasks[c.task],score:score(c),seeds:[71,191,277,991]})
 function results(root){
  const saved=runs.some(r=>code(r)===code(current))
- const delta=score(current)-score(baseline())
- root.querySelector('#cm-result').innerHTML=tag('M'+(current.task+1)+' · '+(saved?'Saved run':'Preview'))+`<div class="cm-figure">${score(current).toFixed(3)}<small> / 100</small></div><p>${delta>=0?'+':''}${delta.toFixed(3)} vs baseline · ${metrics[current.task]}</p>${plot(current)}<p><b style="color:#37edcf">Prediction</b> · <b style="color:#c6aaff">Target</b> · seed 71</p>
+ const rival=opponent?.task===current.task?opponent:null
+ const delta=score(current)-score(rival||baseline())
+ const against=rival?'setup '+code(rival):'baseline'
+ const same=rival&&code(rival)===code(current)
+ root.querySelector('#cm-result').innerHTML=tag('M'+(current.task+1)+' · '+(saved?'Saved run':'Preview'))+`<div class="cm-figure">${score(current).toFixed(3)}<small> / 100</small></div><p>${delta>=0?'+':''}${delta.toFixed(3)} vs ${against} · ${metrics[current.task]}</p>${rival?'<p>'+ (same?'Change one setting to challenge this score.':'Your score '+(delta>0?'beats':delta<0?'trails':'ties')+' the selected setup.')+'</p>'+buttons(act('leave','End comparison','reset')):''}${plot(current)}<p><b style="color:#37edcf">Prediction</b> · <b style="color:#c6aaff">Target</b> · seed 71</p>
  ${buttons(act('data','Sensor JSON','download')+act('share','Copy setup','copy')+(saved?act('publish','Post score','evaluation')+act('review','Submit evidence','collaborate'):''))}
  <p role="status" id="cm-status">${saved?'Posting shares only the four settings and score. Identical setups share one board entry.':'Run to save your setup and unlock score posting.'}</p>`
  root.querySelector('#cm-history').innerHTML=runs.length?historyRows(runs.slice(0,6)):'<p>Saved results will appear here.</p>'
 }
-function historyRows(list){return list.map(c=>`<button class="hit" data-op="load${code(c)}"><span>${tasks[c.task]} · ${c.agents} agents · ${c.rate}% learning · ${c.memory}% recall</span><b>${score(c).toFixed(3)} ↗</b></button>`).join('')}
+function historyRows(list,shared=false){return list.map((c,i)=>`<button class="hit" data-op="${shared?'face':'load'}${code(c)}"><span>${shared?'#'+(i+1)+' · ':''}${tasks[c.task]} · ${c.agents} agents · ${c.rate}% learning · ${c.memory}% recall</span><b>${score(c).toFixed(3)} ↗</b></button>`).join('')}
 function board(){
  const local=rank(runs.filter(c=>c.task===current.task))
- return block('Leaderboard','A public ranking of settings, independent of contributor identity. Higher scores are better.',taskPick()+'<section class="panel"><h2>Shared configurations</h2><p>Choose any entry to reproduce it in the Arena.</p><div id="cm-board" role="status">Loading scores…</div>'+buttons(act('reload','Refresh','reset')+link('arena','Open Arena','play'))+'</section><div class="heading"><h2>Personal bests on this device</h2></div>'+(local.length?historyRows(local.slice(0,10)):'<p>No saved runs for this challenge yet.</p>')+lesson)
+ return block('Leaderboard','A public ranking of settings, independent of contributor identity. Higher scores are better.',taskPick()+'<section class="panel"><h2>Shared configurations</h2><p>Select a setup to reproduce it. Change one setting, compare the scores and post your own result.</p><div id="cm-board" role="status">Loading scores…</div>'+buttons(act('reload','Refresh','reset')+link('arena','Open Arena','play'))+'</section><div class="heading"><h2>Personal bests on this device</h2></div>'+(local.length?historyRows(local.slice(0,10)):'<p>No saved runs for this challenge yet.</p>')+lesson)
 }
 function bounties(){
  return block('Bounties','Open research briefs · Proposed awards only. No funded prizes or payment commitments.',`<div class="grid">${topics.map((t,i)=>card(i,amounts[i].toLocaleString('en-GB')+' proposed credits',t,prompts[i],act('apply'+i,'Prepare submission',icons[i]))).join('')}</div><div class="panel"><h2>How review works</h2><p>Reviewers check originality, rights and reproducibility. A candidate improvement needs independent testing on unseen examples, retention checks and human approval. Nothing is automatically trained or deployed.</p>${buttons(link('enterprise','Sponsor a bounty','pilots')+link('rewards','Reward policy'))}</div>`)
@@ -86,7 +89,7 @@ function estimate(root){
  const total=inputs[0].valueAsNumber*inputs[1].valueAsNumber
  target.innerHTML='<p>'+total.toLocaleString('en-GB')+' credits needed · single bundle types only</p><div class="grid">'+plans.map(([name,price,size],i)=>{
  const count=Math.ceil(total/size)
- return card(i,'£'+price+' / '+size.toLocaleString('en-GB')+' credits',name,'£'+(price*count).toLocaleString('en-GB')+' for '+count+' pack(s) · '+(size*count-total)+' unused credits',act('plan'+i,'Register interest','pilots'))
+ return card(i,'£'+price+' / '+size.toLocaleString('en-GB')+' credits',name,'£'+(price*count).toLocaleString('en-GB')+' for '+count+(count===1?' pack':' packs')+' · '+(size*count-total).toLocaleString('en-GB')+' unused credits',act('plan'+i,'Register interest','pilots'))
  }).join('')+'</div>'
 }
 function form(){
@@ -128,7 +131,7 @@ async function shared(root){
  const res=await fetch(service+'?task='+current.task,{signal:AbortSignal.timeout(9000)})
  if(!res.ok)throw Error()
  const data=await res.json()
- el.innerHTML=data.entries.length?historyRows(data.entries):'<p>No published setups yet. Run a challenge and post the first score.</p>'
+ el.innerHTML=data.entries.length?historyRows(data.entries,true):'<p>No published setups yet. Run a challenge and post the first score.</p>'
  }catch{el.textContent='The shared board is unavailable. Local experiments and rankings still work.'}
 }
 const sections={community:home,arena,leaderboard:board,bounties,rewards,contribute:form,enterprise,marketplace:market}
@@ -142,21 +145,24 @@ export function mount(root,page){
  if(page==='community')root.querySelector('form').onsubmit=e=>{e.preventDefault();profile=e.target.elements.alias.value.trim();save('name',profile);if(!sessionOnly)toast('Alias saved on this device')}
  root.onchange=e=>{
  const el=e.target
- if(el.id==='mission'){current={...current,task:el.selectedIndex};mount(root,page)}
+ if(el.id==='mission'){opponent=null;current={...current,task:el.selectedIndex};mount(root,page)}
  if(el.dataset.param){current={...current,[el.dataset.param]:+el.value};results(root)}
  }
  root.onclick=async e=>{
  const b=e.target.closest('[data-op]');if(!b)return
  const op=b.dataset.op,i=Number(op.slice(-1))
- if(op.startsWith('task')){current={...current,task:i};go('arena')}
- if(op==='reset'){current=baseline();mount(root,page)}
- if(op==='template'){current={task:4,agents:5,rate:30,memory:75};go('arena')}
+ if(op.startsWith('task')){opponent=null;current={...current,task:i};go('arena')}
+ if(op==='reset'){opponent=null;current=baseline();mount(root,page)}
+ if(op==='template'){opponent=null;current={task:4,agents:5,rate:30,memory:75};go('arena')}
  if(op==='run'){
  runs=[{...current},...runs.filter(c=>code(c)!==code(current))].slice(0,450)
  save('runs',runs);results(root);if(!sessionOnly)toast('Experiment saved locally')
  root.querySelector('#cm-result').scrollIntoView({block:'nearest'})
  }
- if(op.startsWith('load')){current=decode(op.slice(4));go('arena')}
+ if(op==='leave'){opponent=null;results(root)}
+ if(op.startsWith('load')||op.startsWith('face')){
+ current=decode(op.slice(4));opponent=op.startsWith('face')?{...current}:null;go('arena')
+ }
  if(op==='data')download('sensor-'+code(current)+'.json',{...record(current),seed:71,samples:simulate(current).rows})
  if(op==='share')copy(location.origin+location.pathname+'#arena/'+code(current))
  if(op==='portfolio')download('hub-portfolio.json',{alias:profile,results:runs.map(record)})
@@ -170,7 +176,7 @@ export function mount(root,page){
  el.innerHTML='Configuration ranked. <a class="source" href="#leaderboard">See leaderboard →</a>'
  }catch{el.textContent='Score posting could not be confirmed. Your local run is unchanged.';b.disabled=false}
  }
- if(op==='review')prepare('Research',tasks[current.task]+' · '+code(current),JSON.stringify(record(current),null,2)+'\n\nWhat I observed — \nLimitations — ')
+ if(op==='review')prepare('Research',tasks[current.task]+' · '+code(current),JSON.stringify({...record(current),comparedWith:opponent?record(opponent):undefined},null,2)+'\n\nWhat I observed — \nLimitations — ')
  if(op.startsWith('apply'))prepare('Research',topics[i],prompts[i]+'\n\nMethod — \nResults — \nLimitations — ')
  if(op==='discuss')prepare('Discussion','How much memory is enough?')
  if(op==='paper')prepare('Paper','Research paper proposal')
@@ -183,4 +189,4 @@ export function mount(root,page){
  if(op==='forget'&&confirm('Clear your alias and saved experiments from this browser? Shared public scores are unaffected.')){runs=[];profile='';save('runs',[]);save('name','');mount(root,page)}
  }
 }
-export function fromLink(k){const c=decode(k);if(c)current=c}
+export function fromLink(k){const c=decode(k);if(c){opponent=null;current=c}}
