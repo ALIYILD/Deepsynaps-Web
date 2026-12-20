@@ -5,7 +5,9 @@ import {decode,score} from '../../../public/hub/sensor.mjs'
 import {evaluate} from './review.mjs'
 const id=()=>randomBytes(32).toString('base64url')
 const hash=s=>createHash('sha256').update(s).digest('hex')
-const valid=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{43}$/.test(s)
+const ticket=ttl=>(Date.now()+ttl)+'.'+id()
+const valid=s=>typeof s==='string'&&/^[0-9]{13}[.][A-Za-z0-9_-]{43}$/.test(s)
+const ticketKey=s=>s.slice(0,13)+'/'+hash(s)
 const cookie=(v,age=28800)=>'__Host-dsm='+v+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+age
 const reply=(obj,status=200,session)=>Response.json(obj,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',...(session?{'Set-Cookie':session}:{})}})
 const error=(message,status=400)=>reply({error:message},status)
@@ -13,7 +15,7 @@ const json={type:'json',consistency:'strong'}
 const now=()=>Date.now()
 const fresh=x=>x.expires>now()
 const nameFor=c=>'account/'+hash(c)
-const sessionKey=s=>'session/'+hash(s)
+const sessionKey=s=>'session/'+ticketKey(s)
 export async function member(req,store,reviews,billing){
  const url=new URL(req.url),action=url.searchParams.get('action'),rpID=url.hostname
  if(req.method!=='POST'||req.headers.get('content-type')?.split(';')[0]!=='application/json')return error('Use POST and JSON.',405)
@@ -32,15 +34,15 @@ export async function member(req,store,reviews,billing){
  if(action==='begin'){
   const register=data.mode==='register'
   if(!register&&data.mode!=='login')return error('Choose login or registration.')
-  const challenge=id()
+  const challenge=ticket(180000)
   const options=register?await generateRegistrationOptions({rpID,rpName:'DeepSynaps AI Hub',userName:'Hub '+randomUUID().slice(0,8),authenticatorSelection:{residentKey:'required',userVerification:'required'},attestationType:'none'}):await generateAuthenticationOptions({rpID,userVerification:'required'})
-  const saved=await create('challenge/'+hash(challenge),{register,expected:options.challenge,expires:now()+180000})
+  const saved=await create('challenge/'+ticketKey(challenge),{register,expected:options.challenge,expires:now()+180000})
   if(!saved.modified)return retry()
   return reply({options,challenge})
  }
  if(action==='finish'){
   if(!valid(data.challenge)||!data.response?.id||typeof data.response.id!=='string')return error('Invalid sign-in.')
-  const key='challenge/'+hash(data.challenge),pending=await store.getWithMetadata(key,json)
+  const key='challenge/'+ticketKey(data.challenge),pending=await store.getWithMetadata(key,json)
   if(!pending||!fresh(pending.data)||!pending.etag)return error('Sign-in expired. Start again.',401)
   if(!(await store.setJSON(key,{expires:0},{onlyIfMatch:pending.etag})).modified)return retry()
   await store.delete(key)
@@ -66,7 +68,7 @@ export async function member(req,store,reviews,billing){
     }
    }
   }catch{return error('Unable to verify the passkey. Please retry.',401)}
-  const session=id()
+  const session=ticket(28800000)
   if(!(await create(sessionKey(session),{account,expires:now()+28800000})).modified)return retry()
   if(valid(token))await store.delete(sessionKey(token))
   return reply({ok:true},200,cookie(session))

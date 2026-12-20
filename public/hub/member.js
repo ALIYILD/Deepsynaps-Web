@@ -93,12 +93,12 @@ ${esc(JSON.stringify(sample))}</pre></section>
  }
  async function work(fn){
   if(busy)return
-  busy=true;info('Working…')
+  busy=true;root.setAttribute('aria-busy','true');root.querySelectorAll('button').forEach(b=>b.disabled=true);info('Working…')
   try{await fn();if(notice.textContent==='Working…')info('')}
   catch(e){info(e.name==='NotAllowedError'?'Passkey request cancelled or unavailable.':e.message||'Try again.')
    if(!root.childElementCount)root.innerHTML=button('retry','Retry connection')
    notice.scrollIntoView({block:'nearest'})}
-  finally{busy=false}
+  finally{busy=false;root.removeAttribute('aria-busy');root.querySelectorAll('button').forEach(b=>b.disabled=false)}
  }
  root.onclick=e=>{const b=e.target.closest('[data-member]');if(b)work(()=>act(b.dataset.member))}
  await work(display)
