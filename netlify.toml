@@ -1,5 +1,5 @@
 [build]
-  command = "npm run build"
+  command = "npm run build && npm install --prefix netlify/functions --no-save --no-audit --no-fund --ignore-scripts @netlify/blobs@9"
   publish = "dist"
 
 [build.environment]
