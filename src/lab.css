@@ -1217,7 +1217,7 @@ button:focus-visible,
     display: none;
   }
 }
-@media (max-width: 800px) {
+@media (max-width: 960px) {
   .lab-header {
     height: 76px;
   }
@@ -1255,6 +1255,16 @@ button:focus-visible,
   .mobile-nav > .lab-button {
     margin-top: 15px;
   }
+  .lab-header:has(.mobile-nav) { z-index: 90; }
+  .mobile-nav {
+    max-height: calc(100vh - 76px);
+    max-height: calc(100dvh - 76px);
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+    overflow-y: auto;
+  }
+}
+@media (max-width: 800px) {
   .lab-brand img {
     width: 36px;
     height: 36px;
@@ -1852,3 +1862,5 @@ button:focus-visible,
  .blog-next-prev { grid-template-columns: 1fr; }
  .blog-reading-body p { font-size: 17px; }
 }
+.hero-mantra .card-link {display:inline-flex;align-items:center;gap:9px;min-height:44px;color:#61e8eb;font-size:15px}
+.hero-mantra > span {display:block}

@@ -395,7 +395,7 @@ export function AILabHome() {
               Model.
             </h1>
             <p>
-              We are DeepSynaps AI Lab. We are developing AWIM: an architecture that connects sensing, world models, specialist agents and memory to learn from evaluated experience.
+              AWIM is our research into how AI can learn from sensor signals. Specialist agents use memory to predict what happens next, then compare their predictions with what they observe.
             </p>
             <div className="hero-actions">
               <Link className="lab-button" to="/awim">
@@ -406,8 +406,10 @@ export function AILabHome() {
               </Link>
             </div>
             <div className="hero-mantra">
-              Our research question: how can intelligence keep adapting
-              as the world changes?
+              <a className="card-link" href="/hub/">
+                Open the AI Hub <ArrowRight size={16} />
+              </a>
+              <span>Try sensor experiments and community challenges.</span>
             </div>
           </div>
           <NerveExplorer />

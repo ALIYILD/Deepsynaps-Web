@@ -46,7 +46,14 @@ function setupSignal(root){
  ctx.clearRect(0,0,880,300);ctx.lineWidth=1;ctx.strokeStyle='#254064'
  for(let i=0;i<300;i+=50){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(880,i);ctx.stroke()}
  latest=y.length>=10?predict(y,rate):null
+ const pad=$('mode').value==='pad',limit=pad?2000:input.length
+ const complete=count>=limit&&limit>0
+ cmd('start').disabled=limit===10||(pad&&complete)
+ cmd('restart').disabled=!count||limit===10
+ cmd('step').disabled=complete||limit===0
  cmd('trace').disabled=!latest
+ root.dataset.recorded=String((pad||$('mode').value==='file')&&count>0)
+ if(complete)$('signalStatus').textContent=limit===10?T('All 10 readings are shown. Export or choose a longer recording.','10 ölçüm gösteriliyor. Sonucu indirin veya daha uzun bir kayıt seçin.'):T('Run complete. Export or restart to replay.','Deney bitti. Sonuçları indirin veya yeniden başlatın.')
  $('nextValue').textContent=latest?latest.next.toFixed(4):'—'
  if(!latest){$('figures').replaceChildren();return}
  const f=latest.points.map(p=>p.forecast),tail=latest.points.at(-1)
@@ -87,12 +94,17 @@ function setupSignal(root){
  cmd('start').onclick=()=>{
  if(timer)return stop()
  if($('mode').value==='file'&&!input.length)return $('data').click()
- if(count===input.length&&$('mode').value!=='pad')count=9
+ if($('mode').value==='pad'&&count===2000)return
+ if($('mode').value!=='pad'&&count===input.length){count=9;$('signalStatus').textContent=''}
  cmd('start').lastChild.textContent=T('Pause','Duraklat')
  timer=setInterval(advance,50)
  }
  cmd('step').onclick=()=>{stop();advance()}
- cmd('restart').onclick=()=>{if($('mode').value==='pad')return init();stop();count=Math.min(10,input.length);show()}
+ cmd('restart').onclick=()=>{if($('mode').value==='pad'){
+ stop()
+ if(!count||confirm(T('Clear the current controller recording? Export first to keep it.','Oyun kolu kaydı silinsin mi? Saklamak için önce indirin.')))init()
+ return
+ };stop();count=Math.min(10,input.length);$('signalStatus').textContent='';show()}
  cmd('trace').onclick=()=>{if(latest)download('signal-run.json',{...latest,values:latest.points.map(p=>p.actual)})}
  show()
 }
@@ -127,19 +139,49 @@ function portfolio(){
  }).join('')+actions(link('rewards',T('Milestones','Başarılar'))+link('bounties',T('Bounties','Araştırma çağrıları'))+link('teams',T('Credit planning','Kredi planlama'))))
 }
 function teams(){
- return title('teams',T('Workspace planner · local estimates only. No invitations, permissions, credits or charges are created.','Ekip planlama · yalnızca yerel tahminler. Davet, yetki, kredi veya ödeme oluşturulmaz.'))+
+ return title('teams',T('Estimates saved in this browser. Use aliases only. No invitations, permissions, credits or charges are created.','Tahminler bu tarayıcıda saklanır. Yalnızca takma ad kullanın. Davet, yetki, kredi veya ödeme oluşturulmaz.'))+
  panel(T('Team & usage','Ekip ve kullanım'),`<form id="addTeam"><div class="lab-tiles">${field('aliasTeam',T('Team alias','Ekip kısa adı'),'<input id="aliasTeam" required maxlength="30" placeholder="Lab 1">')}
  ${field('roleTeam',T('Planned role','Planlanan rol'),`<select id="roleTeam">${opts([['owner',T('Owner','Yönetici')],['builder',T('Developer','Geliştirici')],['reviewer',T('Reviewer','İncelemeci')]])}</select>`)}
  ${field('calls',T('Monthly requests','Aylık istek'),'<input type="number" id="calls" min="0" max="1000000" value="500" required>')}
  ${field('units',T('Assumed credits per request','İstek başına tahmini kredi'),'<input type="number" id="units" min="1" max="1000" value="2" required>')}</div>
- <button class="primary">${T('Add allocation','Dağılım ekle')}</button></form><div id="allocations"></div>`)+
+ <button class="primary">${T('Add allocation','Dağılım ekle')}</button></form><div id="allocations"></div><p role="status" id="planStatus"></p>${button('reloadPlan',T('Load saved plan','Kayıtlı planı yükle'))}`)+
  panel(T('Credit wallet · planning mode','Kredi cüzdanı · planlama'),field('budget',T('Target monthly credits','Aylık kredi hedefi'),'<input type="number" id="budget" min="0" max="1000000000" value="5000" required>')+
- `<div id="usage" aria-live="polite"></div><p>${T('The public Signal endpoint is free. These assumptions apply only to possible future paid workloads. Account balances and payments are disconnected.','Signal API ücretsizdir. Bu varsayımlar gelecekteki ücretli işler içindir. Hesap bakiyesi ve ödemeler bağlı değildir.')}</p>${actions(button('exportPlan',T('Export plan','Planı indir'),'download')+button('scope',T('Request proposal','Teklif iste'),'pilots')+link('account',T('Account status','Hesap durumu')))}`)
+ `<div id="usage" aria-live="polite"></div><p>${T('The public Signal endpoint is free. These assumptions apply only to possible future paid workloads. Account balances and payments are disconnected.','Signal API ücretsizdir. Bu varsayımlar gelecekteki ücretli işler içindir. Hesap bakiyesi ve ödemeler bağlı değildir.')}</p>${actions(button('clearPlan',T('Clear plan','Planı sil'))+button('exportPlan',T('Export plan','Planı indir'),'download')+button('scope',T('Request proposal','Teklif iste'),'pilots')+link('account',T('Account status','Hesap durumu')))}`)
 }
+const planKey='ds-team-plan-v1'
+let pendingPlan=null
 function plan(root){
  const get=k=>root.querySelector('#'+k)
- let items=[],budget=get('budget'),draft
- function refresh(){
+ let base=pendingPlan?pendingPlan.base:read(planKey,null)
+ const previous=structuredClone(pendingPlan?.value??base??{})
+ const feedback=get('planStatus')
+ const reload=root.querySelector('[data-cmd=reloadPlan]')
+ reload.onclick=()=>{
+ if(!confirm(T('Replace this draft with the saved version?','Bu taslak kayıtlı sürümle değiştirilsin mi?')))return
+ pendingPlan=null;mount(root,'teams')
+ }
+ const budget=get('budget'),role=get('roleTeam')
+ const items=(Array.isArray(previous.items)?previous.items:[]).slice(0,40).filter(x=>typeof x?.alias==='string'&&x.alias.length<=30&&['owner','builder','reviewer'].includes(x.role)&&Number.isInteger(x.calls)&&x.calls>=0&&x.calls<=1000000&&Number.isInteger(x.units)&&x.units>=1&&x.units<=1000)
+ for(const item of items)item.label=Array.from(role.options).find(opt=>opt.value===item.role).textContent
+ let draft
+ if(Number.isInteger(previous.budget)&&previous.budget>=0&&previous.budget<=1e9)budget.value=previous.budget
+ root.querySelector('[data-cmd=clearPlan]').onclick=()=>{
+ if(!confirm(T('Clear the saved plan on this device?','Bu cihazdaki plan silinsin mi?')))return
+ items.length=0;budget.value=5000;get('addTeam').reset();refresh()
+ }
+ function refresh(write=true){
+ if(budget.validity.valid)previous.budget=budget.valueAsNumber
+ if(write){
+ const value={items:items.map(({alias,role,calls,units})=>({alias,role,calls,units})),budget:previous.budget}
+ const current=read(planKey,null)
+ if(JSON.stringify(current)!==JSON.stringify(base)||!save(planKey,value)){
+ pendingPlan={base,value}
+ }else{base=value;pendingPlan=null}
+ }
+ const changed=JSON.stringify(read(planKey,null))!==JSON.stringify(base)
+ feedback.textContent=changed?T('Saved plan changed elsewhere. Export this draft before loading the saved plan.','Kayıtlı plan başka bir sekmede değişti. Önce bu taslağı indirin.'):pendingPlan?T('Storage unavailable. Export before closing this tab.','Kayıt yapılamadı. Sekmeyi kapatmadan önce indirin.'):''
+ reload.hidden=!changed
+ reload.style.display=changed?'':'none'
  const calls=items.reduce((n,x)=>n+x.calls,0),units=items.reduce((n,x)=>n+x.calls*x.units,0)
  get('allocations').innerHTML=items.map((x,i)=>`<div class="hit"><span>${esc(x.alias)} · ${esc(x.label)} · ${x.calls} × ${x.units}</span><button class="outline" data-remove="${i}">${T('Remove','Sil')}</button></div>`).join('')
  draft=null
@@ -156,7 +198,7 @@ function plan(root){
  get('aliasTeam').value='';refresh()
  }
  get('allocations').onclick=e=>{if(e.target.hasAttribute('data-remove')){items.splice(+e.target.dataset.remove,1);refresh()}}
- budget.oninput=refresh;refresh()
+ budget.oninput=()=>refresh();refresh(false)
  root.querySelector('[data-cmd=exportPlan]').onclick=()=>draft?download('team-plan.json',draft):budget.reportValidity()
  root.querySelector('[data-cmd=scope]').onclick=()=>{
  if(!draft)return budget.reportValidity()
@@ -182,7 +224,8 @@ export function mount(root,key){
  const get=k=>root.querySelector('#'+k)
  switch(b.dataset.cmd){
  case 'lang':
- if(key==='teams'&&get('allocations').children.length&&!confirm(T('Switching languages clears the current plan. Continue?','Dil değişikliği planı temizler. Devam edilsin mi?')))return
+ if(key==='signal'&&root.dataset.recorded==='true'&&!confirm(T('Changing language clears this recording. Continue?','Dil değişikliği kaydı temizler. Devam edilsin mi?')))return
+
  tr=!tr;save('ds-lang',tr?'tr':'en');mount(root,key);break
  case 'reproduce':download('signal-study.json',['shift','wave','pulse','noise'].map(type=>({type,...predict(sample(type))})));break
  case 'paper':prepare('Paper','Research submission','Study question — \nReproduction steps — \nLicence — \nLimitations — ');break

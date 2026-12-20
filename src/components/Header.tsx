@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Menu, X, ArrowRight } from "lucide-react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
 
 const links = [
   { label: "AWIM", href: "/awim" },
@@ -28,6 +28,32 @@ export function Brand({ onNavigate }: { onNavigate?: () => void }) {
 }
 export function Header() {
   const [open, setOpen] = useState(false);
+  const location = useLocation();
+  useEffect(() => setOpen(false), [location]);
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (e: Event) => {
+      if (e.target instanceof Element && !e.target.closest(".lab-header")) setOpen(false);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        document.querySelector<HTMLButtonElement>(".mobile-toggle")?.focus();
+      }
+    };
+    const desktop = window.matchMedia("(min-width: 961px)");
+    const resize = () => setOpen(false);
+    desktop.addEventListener("change", resize);
+    document.addEventListener("keydown", escape);
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      desktop.removeEventListener("change", resize);
+      document.removeEventListener("keydown", escape);
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, [open]);
   return (
     <>
       <a className="skip-link" href="#main-content">
@@ -62,14 +88,6 @@ export function Header() {
             id="mobile-navigation"
             className="mobile-nav"
             aria-label="Mobile navigation"
-            onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                setOpen(false);
-                document
-                  .querySelector<HTMLButtonElement>(".mobile-toggle")
-                  ?.focus();
-              }
-            }}
           >
             <a href="/hub/" onClick={() => setOpen(false)}>AI Hub</a>
             {links.map((link) => (
