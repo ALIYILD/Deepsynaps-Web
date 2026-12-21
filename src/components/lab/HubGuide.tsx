@@ -82,9 +82,9 @@ const tools = [
   [ChartNoAxesCombined,"Arena & saved runs","Resume your settings across devices, compare scores and post a setup to the leaderboard."],
   [CircleUserRound,"Contributor profile","Review your best results and export a summary. Your alias stays in your browser."],
   [Award,"Practice rewards","Beat a baseline and submit your setup for a verified badge. Badges have no cash value."],
-  [KeyRound,"API keys & credits","Create and revoke DS Signal keys. Prediction is free. Paid credit purchases are off."],
+  [KeyRound,"API keys & credits","Track calls, set daily limits and manage DS Signal keys. Predictions are free."],
   [Braces,"Developer Studio","Build a request and explore the examples for your own integration."],
-  [Users,"Team planner","Estimate a team budget and save the plan on this device."]
+  [Users,"Team planner","Share selected experiments by invitation. Your budget plan stays on this device."]
 ] as const;
 
 export function HubGuide({active}:{active:boolean}) {

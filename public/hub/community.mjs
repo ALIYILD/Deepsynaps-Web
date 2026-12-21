@@ -13,7 +13,7 @@ const offers=[
  ['Academy workshop','Request a quote','Plan a hands-on sensor intelligence workshop for your team.'],
  ['Sensor feasibility study','Request a quote','Assess a non-clinical use case and design a reproducible benchmark.'],
  ['Founding research partner','Request a proposal','Plan joint research, milestones, ownership and publication rights.']]
-const plans=[['Developer',10,1000],['Researcher',45,5000],['Professional',80,10000]]
+const plans=[['Developer',10,1000],['Researcher',45,5000],['Professional',80,10000],['Business',350,50000]]
 const rooms=[['community','Community'],['forum','Forum'],['arena','Arena'],['leaderboard','Leaderboard'],['bounties','Bounties'],['rewards','Rewards'],['contribute','Contribute'],['marketplace','Marketplace'],['enterprise','Enterprise']]
 const palettes=['#36f3c4','#63bcff','#bb9aff','#ff9962','#ff8ecc','#f4d167']
 const icons=['play','nerve','check','evaluation','models','architecture']

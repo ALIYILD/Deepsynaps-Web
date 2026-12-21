@@ -6,7 +6,7 @@ const memberKey=key=>'ds-hub-v2-'+(hubUser?.scope||'visitor')+'-'+key
 async function workspaceCall(action,body={}){
  const res=await fetch('/.netlify/functions/member?action='+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(12000)})
  if(res.status===401)resetSession()
- if(!res.ok)throw Error('Account unavailable')
+ if(!res.ok)throw Error((await res.json().catch(()=>({}))).error||'Account unavailable')
  return res.json()
 }
 function switchMember(dest){
@@ -30,14 +30,17 @@ function accessPage(){
  '<section class="panel" id="hub-access" style="max-width:720px">Checking account…</section>'
 }
 function workspacePage(){
- const {id,setups,keys,earned,balance}=hubUser
+ const {id,setups,keys,earned,balance,usage,limit,day}=hubUser
+ const today=usage.find(d=>d.day===day)?.calls||0
+ const total=usage.reduce((n,d)=>n+d.calls,0)
+ const goal=!setups.length?['arena/1-3-30-50','Save a first experiment']:!Object.keys(earned).length?['account','Check your runs for a practice badge']:!keys.length?['clients','Try the developer examples']:['teams','Share a setup with your team']
  const cards=[
  ['arena','Intelligence Arena',setups.length+' saved setups','play'],
  ['portfolio','Contributor profile','View results and export a summary','models'],
  ['rewards','Practice rewards',Object.keys(earned).length+' verified badges','check'],
  ['account','API keys & credits',keys.length+' active keys · '+balance+' test credits','pilots'],
  ['studio','Developer Studio','Build a request','architecture'],
- ['teams','Team planner','Plan a shared budget on this device','nerve']
+ ['teams','Team workspace','Share setups or plan a budget','nerve']
  ]
  const latest=setups.slice(0,5).map(x=>{
   const [task,agents,rate,memory]=x.split('-')
@@ -48,8 +51,15 @@ function workspacePage(){
  <h2>${latest?'Resume an Arena setup':'Can a learner adapt without forgetting?'}</h2>
  <p>${latest?'Your settings are saved to this account.':'Try a signal reversal, adjust memory and save your first result.'}</p>
  <div class="buttons">${latest||'<a class="primary" href="#arena/1-3-30-50">Start challenge →</a>'}</div></section>
- <div class="buttons"><a class="outline" href="#models">Models</a><a class="outline" href="#playground">Playground</a><a class="outline" href="#bounties">Bounties</a><a class="outline" href="#account">Account & sign out</a></div>
- <div class="grid workspace-grid">${cards.map(([route,label,info,icon])=>`<a class="panel" data-hue="${icon}" href="#${route}">${glyph(icon)}<h3>${label} ↗</h3><p>${info}</p></a>`).join('')}</div>`
+ <div class="buttons"><a class="outline" href="#models">Models</a><a class="outline" href="#playground">Playground</a><a class="outline" href="#bounties">Bounties</a><a class="outline" href="#account">Account & sign out</a><a class="outline" href="/support">Help centre</a><a class="outline" href="/status">Service status</a></div>
+ <section class="panel"><div class="eyebrow">Your activity</div><h3>${today} predictions today · ${total} over 30 days</h3>
+ ${limit?'<p>'+Math.max(0,limit-today)+' calls left today. '+(today>=limit*.8?'Near your daily limit. Check Account & keys.':'Resets at 00:00 UTC.')+'</p>':''}
+ <p>${new Set(setups.map(k=>k[0])).size} of 6 challenges tried · ${hubUser.backup?'Backup passkey registered':'Add a backup passkey in Account & keys'}</p>
+ <div class="buttons"><a class="primary" href="#${goal[0]}">${goal[1]} →</a><a class="outline" href="#start">Onboarding</a><a class="outline" href="#community">Community</a></div></section>
+ <div class="grid workspace-grid">${cards.map(([route,label,info,icon])=>`<a class="panel" data-hue="${icon}" href="#${route}">${glyph(icon)}<h3>${label} ↗</h3><p>${info}</p></a>`).join('')}</div>
+ <section class="panel"><h3>Refer a friend</h3><p>Share the public experiment. This link contains no account identifiers and offers no financial reward.</p>
+ <div class="field"><label for="friend-link">Public invitation</label><input id="friend-link" readonly value="${esc(location.origin)}/#workspace-preview"></div>
+ <button class="outline" id="friend-copy">Copy invitation</button></section>`
 }
 function concealHub(){
  sessionReady=false

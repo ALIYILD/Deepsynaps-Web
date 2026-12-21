@@ -31,7 +31,7 @@ export function sandbox(env,store,origin,send=fetch){
    const row=await store.getWithMetadata(m.account,{type:'json',consistency:'strong'})
    if(!row?.etag||row.data.id!==s.client_reference_id)return reply({error:'Unknown account.'},409)
    if(row.data.purchases.some(p=>p.id===id))return reply({duplicate:true})
-   row.data.purchases.push({id,amount:+credits})
+   row.data.purchases.push({id,amount:+credits,at:Date.now()})
    return (await store.setJSON(m.account,row.data,{onlyIfMatch:row.etag})).modified?reply({ok:true}):reply({retry:true},409)
   }
  }

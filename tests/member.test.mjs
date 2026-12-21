@@ -36,7 +36,10 @@ test('member sandbox grants test balance once across simultaneous deliveries and
  const {row,event}=fixture()
  await Promise.all([event(),event()])
  assert.deepEqual(await (await event()).json(),{duplicate:true})
- assert.deepEqual(row.data.purchases,[{id,amount:30}])
+ assert.equal(row.data.purchases.length,1)
+ assert.equal(row.data.purchases[0].id,id)
+ assert.equal(row.data.purchases[0].amount,30)
+ assert.ok(Number.isFinite(row.data.purchases[0].at))
 })
 import {cleanup,prepareIntake} from '../netlify/functions/_hub/intake.mjs'
 import {evaluate} from '../netlify/functions/_hub/review.mjs'
