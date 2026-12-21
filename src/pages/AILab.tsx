@@ -407,10 +407,10 @@ export function AILabHome() {
               </Link>
             </div>
             <div className="hero-mantra">
-              <a className="card-link" href="/hub/">
+              <a className="card-link" href="/hub/#workspace">
                 Open the AI Hub <ArrowRight size={16} />
               </a>
-              <span>Explore public experiments without an account.</span>
+              <span>Sign in or create a free workspace.</span>
             </div>
           </div>
           <NerveExplorer />

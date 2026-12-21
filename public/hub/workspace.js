@@ -1,13 +1,16 @@
-let hubUser=null
+let hubUser=null,sessionReady=false
+// Only standalone public pages may render before authentication.
+const visitorPages=new Set(['login','join','models','compare','research','papers','architecture','evaluation','versions','applications','clinical','partners','collaborate','pilots','enterprise','community','arena','bounties','leaderboard','marketplace','playground','signal','observatory','developers','clients','contribute'])
 const lockedPages=new Set(['workspace','account','portfolio','teams','studio','rewards','admin'])
 const memberKey=key=>'ds-hub-v2-'+(hubUser?.scope||'visitor')+'-'+key
 async function workspaceCall(action,body={}){
  const res=await fetch('/.netlify/functions/member?action='+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(12000)})
- if(res.status===401)location.reload()
+ if(res.status===401)resetSession()
  if(!res.ok)throw Error('Account unavailable')
  return res.json()
 }
 function switchMember(dest){
+ concealHub()
  history.replaceState(null,'','#'+dest)
  try{localStorage.setItem('ds-auth-event',Date.now().toString())}catch{}
  location.reload()
@@ -23,7 +26,7 @@ function returnPage(){
  return 'workspace'
 }
 function accessPage(){
- return heading(location.hash==='#join'?'Create your workspace':'Sign in to the Hub','Save Arena experiments across devices, enter the leaderboard and manage API keys.')+
+ return heading(location.hash==='#join'?'Create your workspace':'Sign in to the AI Hub','Save Arena experiments across devices, enter the leaderboard and manage API keys.')+
  '<section class="panel" id="hub-access" style="max-width:720px">Checking account…</section>'
 }
 function workspacePage(){
@@ -48,18 +51,40 @@ function workspacePage(){
  <div class="buttons"><a class="outline" href="#models">Models</a><a class="outline" href="#playground">Playground</a><a class="outline" href="#bounties">Bounties</a><a class="outline" href="#account">Account & sign out</a></div>
  <div class="grid workspace-grid">${cards.map(([route,label,info,icon])=>`<a class="panel" data-hue="${icon}" href="#${route}">${glyph(icon)}<h3>${label} ↗</h3><p>${info}</p></a>`).join('')}</div>`
 }
+function concealHub(){
+ sessionReady=false
+ document.body.dataset.mode='pending'
+ document.querySelectorAll('dialog[open]').forEach(el=>el.close())
+}
+function resetSession(){
+ concealHub()
+ location.reload()
+}
 async function initHub(){
+ const started=Date.now()
  try{
   const user=await workspaceCall('me')
-  if(user.signedIn)hubUser=user
+  if(user.signedIn===true&&user.scope&&user.remainingMs>0){
+   hubUser=user
+   setTimeout(resetSession,Math.max(0,user.remainingMs-(Date.now()-started)))
+  }
  }catch{}
- const item=document.querySelector('[data-page="workspace"]')
- if(!hubUser)item.lastChild.textContent='Sign in'
- if(hubUser&&!location.hash)history.replaceState(null,'','#workspace')
+ sessionReady=true
  render()
- if(hubUser)setInterval(async()=>{
-  try{if((await workspaceCall('me')).scope!==hubUser.scope)location.reload()}catch{}
- },300000)
+ if(hubUser)setInterval(checkSession,300000)
 }
-addEventListener('storage',e=>{if(e.key==='ds-auth-event')location.reload()})
-addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+async function checkSession(){
+ if(!hubUser||!sessionReady)return
+ try{
+  const user=await workspaceCall('me')
+  if(!user.signedIn||user.scope!==hubUser.scope)resetSession()
+ }catch{resetSession()}
+}
+addEventListener('storage',e=>{if(e.key==='ds-auth-event')resetSession()})
+addEventListener('pagehide',concealHub)
+addEventListener('pageshow',e=>{if(e.persisted)resetSession()})
+document.addEventListener('visibilitychange',()=>{
+ if(!hubUser||!sessionReady)return
+ if(document.hidden)document.body.dataset.mode='pending'
+ else checkSession().then(()=>{if(sessionReady&&!document.hidden)document.body.dataset.mode='member'})
+})
