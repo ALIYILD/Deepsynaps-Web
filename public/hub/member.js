@@ -1,5 +1,5 @@
 // Passkeys are scoped to the current host. Sessions are HTTP-only.
-window.memberView=async function(box){
+window.memberView=async function(box,visitor=false){
  const base='/.netlify/functions/member?action='
  const call=async(action,data={})=>{
   const res=await fetch(base+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(20000)})
@@ -15,13 +15,19 @@ window.memberView=async function(box){
  const sample={release:'ds-signal-1.0',samples:[0,.2,.4,.6,.8,1,.8,.6,.4,.2]}
  let state,busy=false
  async function display(){
-  state=await call('me')
-  if(state.signedIn!==!!hubUser||state.signedIn&&state.scope!==hubUser.scope)return location.reload()
+  state=visitor?{signedIn:false}:await call('me')
+  if(state.signedIn!==!!hubUser||state.signedIn&&state.scope!==hubUser.scope)return resetSession()
   if(state.signedIn)hubUser=state
   if(!state.signedIn){
-   root.innerHTML=`<div class="eyebrow">Passkeys · No password</div><h2>Free workspace</h2><p>Use Touch ID, Face ID or your device PIN. Each new passkey creates a separate account. Keep it synced or backed up. There is no email recovery.</p>
-   <p>The Hub stores your public credential, API key fingerprints saved Arena setups and verified practice results. Your biometrics stay on your device. Sessions expire after eight hours.</p>
-   <div class="buttons">${button('login','Sign in',location.hash==='#login')}${button('register','Create account',location.hash!=='#login')}<a class="outline" href="/privacy">Privacy ↗</a></div><p>Use the free DS Signal predictor from your own code. No payment required.</p><a class="source" href="#arena">Try without signing in ↗</a>`
+   const join=location.hash==='#join'
+   const login=button('login','Sign in with passkey',!join)
+   const signup=button('register','Create free account',join)
+   root.innerHTML=`<div class="eyebrow">Secure access · Passkey</div>
+   <p>Use Touch ID, Face ID or your device PIN. If you already have a passkey, sign in with it to keep your saved work.</p>
+   <div class="buttons">${join?signup+login:login+signup}</div>
+   <p>Each new passkey creates a separate account. Keep your passkey backed up. There is no email recovery.</p>
+   <details><summary>Privacy and session details</summary><p>Sessions last up to eight hours. Your biometrics stay on your device. We store your public credential, API key fingerprints, saved Arena setups and verified practice results. <a class="source" href="/privacy">Privacy policy ↗</a></p></details>
+   <a class="source" href="/awim/simulator">Try the public AWIM demo ↗</a>`
    return
   }
   const earned=Object.values(state.earned)
@@ -92,7 +98,7 @@ ${esc(JSON.stringify(sample))}</pre></section>
    if(!confirm('Revoke this API key now?'))return
    await call('revoke',{id:op.slice(7)})
   }
-  if(op==='delete'||op==='logout')return switchMember('overview')
+  if(op==='delete'||op==='logout')return switchMember('login')
   await display()
  }
  async function work(fn){

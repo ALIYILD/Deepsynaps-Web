@@ -32,3 +32,7 @@ Optional Stripe sandbox settings are HUB_TEST_PRICE, HUB_TEST_SECRET (sk_test_),
 The public homepage links to /hub/#join and /hub/#login. Signed-in visitors opening /hub/ land on /hub/#workspace. Member actions save and clear operate on canonical synthetic configurations only. The account keeps at most 450 unique setups. Posted public scores are separate from personal records. Arena POST and blind evaluation require an active passkey session. Public leaderboard reads remain anonymous.
 
 Browser aliases, team plans and receipts are scoped to the current member on the device. Legacy local runs are left untouched and never automatically attached to a new identity. No billing, payout or model deployment permissions change.
+
+## Hub sign-in boundary
+
+The bare Hub URL and workspace links require an active passkey session. The overview, sidebar, search and member tools remain hidden until session verification. Explicit public experiments and catalogue links use a separate visitor layout. After the Netlify build, run node scripts/check-hub-access.cjs with Playwright installed to exercise both layouts, logout, browser history and expiry at two viewport widths.

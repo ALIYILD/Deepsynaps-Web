@@ -82,7 +82,7 @@ export function Header() {
         <div className="lab-nav-inner">
           <Brand onNavigate={() => setOpen(false)} />
           <nav className="desktop-nav" aria-label="Main navigation">
-            <a href="/hub/">AI Hub</a>
+            <a href="/hub/#workspace">AI Hub</a>
             {links.map((link) => (
               <NavLink reloadDocument={link.href.startsWith("/hub/")} key={link.label} to={link.href}>
                 {link.label}
@@ -109,7 +109,7 @@ export function Header() {
             className="mobile-nav"
             aria-label="Mobile navigation"
           >
-            <a href="/hub/" onClick={() => setOpen(false)}>AI Hub</a>
+            <a href="/hub/#workspace" onClick={() => setOpen(false)}>AI Hub</a>
             {links.map((link) => (
               <Link reloadDocument={link.href.startsWith("/hub/")}
                 key={link.label}

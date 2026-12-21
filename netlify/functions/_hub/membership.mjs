@@ -85,14 +85,14 @@ export async function member(req,store,reviews,billing){
   if(valid(token))await store.delete(sessionKey(token))
   return reply({ok:true},200,cookie('',0))
  }
- let account,keyDigest
+ let account,keyDigest,expires
  if(auth){
   const m=/^Bearer (dsm_([a-f0-9]{64})_[A-Za-z0-9_-]{43})$/.exec(auth)
   if(!m)return error('Invalid API key.',401)
   account='account/'+m[2];keyDigest=hash(m[1])
  }else if(valid(token)){
   const session=await get(sessionKey(token))
-  if(session&&fresh(session))account=session.account
+  if(session&&fresh(session)){account=session.account;expires=session.expires}
  }
  const row=account&&await store.getWithMetadata(account,json)
  if(!row?.etag||row.data.deleted)return action==='me'?reply({signedIn:false}):error('Sign in first.',401)
@@ -100,7 +100,7 @@ export async function member(req,store,reviews,billing){
  a.keys=a.keys.filter(fresh)
  if(keyDigest&&!a.keys.some(k=>k.digest===keyDigest))return error('Key expired or revoked.',401)
  const save=async()=> (await store.setJSON(account,a,{onlyIfMatch:row.etag})).modified
- if(action==='me')return reply({signedIn:true,setups:a.setups||[],scope:hash(a.id),id:a.id.slice(0,8),release,keys:a.keys.map(({id,suffix,expires})=>({id,suffix,expires})),earned:a.earned,checkout:billing?.offer||null,balance:a.purchases.reduce((n,p)=>n+p.amount,0)})
+ if(action==='me')return reply({signedIn:true,remainingMs:expires-now(),setups:a.setups||[],scope:hash(a.id),id:a.id.slice(0,8),release,keys:a.keys.map(({id,suffix,expires})=>({id,suffix,expires})),earned:a.earned,checkout:billing?.offer||null,balance:a.purchases.reduce((n,p)=>n+p.amount,0)})
  if(action==='save'||action==='clear'){
   if(action==='save'){
    const k=data.setup

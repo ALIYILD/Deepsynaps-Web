@@ -76,3 +76,18 @@
 .workspace-grid .glyph{width:30px;height:30px;color:#57e4e8;margin-bottom:12px}
 .workspace-grid a:nth-child(2n) .glyph{color:#bb9aff}
 .workspace-grid a:nth-child(3n) .glyph{color:#76bbff}
+
+#session-status{padding:15vh 24px;text-align:center;color:#bbe0ff}
+#visitor-bar{display:flex;align-items:center;gap:18px;padding:14px 5vw;border-bottom:1px solid #26344b}
+#visitor-bar a{display:inline-flex;align-items:center;gap:10px;color:#b7d9ff;text-decoration:none;font-size:14px}
+#visitor-bar a:first-child{color:#f4f8ff;font-size:18px;font-weight:700;margin-right:auto}
+body[data-mode="guest"] main{min-height:80vh}
+body[data-mode="guest"] #app{max-width:1240px}
+body[data-mode="guest"] #app:has(#hub-access){max-width:650px;padding-top:clamp(28px,9vh,100px)}
+body[data-mode="guest"]:has(#hub-access){min-height:100vh;background:radial-gradient(ellipse at 50% 0,#142853 0,transparent 65%),#060a17}
+body:has(#hub-access) #visitor-bar a:last-child{display:none}
+#hub-access{padding:clamp(18px,4vw,34px);border-top:2px solid #55e4ce;box-shadow:0 20px 60px #0003}
+#hub-access .buttons{margin:22px 0}
+#hub-access details{color:#bac9e3;font-size:14px;margin:18px 0}
+#hub-access summary{cursor:pointer}
+@media(max-width:540px){body:not(:has(#hub-access)) #visitor-back{display:none}#visitor-bar{gap:8px}#visitor-bar a:first-child{font-size:16px}}

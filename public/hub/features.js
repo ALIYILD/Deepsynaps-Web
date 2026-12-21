@@ -1,6 +1,6 @@
 const recentRuns=[], picks=[];
 let plotData=[[],[]],queuedProduct=null;
-function showFinder(){
+function showFinder(){if(!hubUser)return;
  const box=$('#finder'),input=$('#findText'),results=$('#matches');
  const entries=[
  ...Object.keys(labels).map(id=>[labels[id],'Page',id,'']),
@@ -80,5 +80,5 @@ document.addEventListener('click',e=>{
  if(b.id==='closeNav'){dismiss();$('#menu').focus()}
 });
 document.addEventListener('keydown',e=>{
- if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){e.preventDefault();showFinder()}
+ if(hubUser&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){e.preventDefault();showFinder()}
 });
