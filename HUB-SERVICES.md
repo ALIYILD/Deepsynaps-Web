@@ -19,10 +19,16 @@ Before taking money implement and verify operational reconciliation for interrup
 
 ## Passkey developer access (v16)
 
-The passkey workspace uses /hub/#account when legacy Supabase sign-in is off. It is independent of the Supabase status endpoint. Keep the legacy project variables unset unless a migration is planned. Use a synced passkey. Registration creates a new pseudonymous account, with no email reset. Sign in with the same passkey to return.
+The passkey workspace uses /hub/#account directly. It is independent of the Supabase status endpoint. Keep the legacy project variables unset unless a migration is planned. Use a synced passkey. Registration creates a new pseudonymous account, with no email reset. Sign in with the same passkey to return.
 
 The browser uses same-origin JSON POSTs to /.netlify/functions/member?action=me and the other workspace actions. Sessions last eight hours. A server client can issue a POST to /.netlify/functions/member?action=predict using the private dsm_ key as Bearer and JSON with samples (10–2,000 numbers) and optional rate. DS Signal is free. No other model is authorised by this path. Never place keys in query strings, client assets or source control.
 
 The production stores are hub-members-1 and ds-blind-1. Preview stores end in -preview. The hourly maintenance function prunes expired tickets and prepares private, de-identified ds-review-v1 packets under neo-inbox/ for review. No running Neo worker or acceptance is implied. Server badges indicate a qualifying public setup and completion of synthetic evaluation. Do not convert them to money.
 
 Optional Stripe sandbox settings are HUB_TEST_PRICE, HUB_TEST_SECRET (sk_test_), HUB_TEST_SIGNING_SECRET and HUB_TEST_CREDITS. Configure a sandbox webhook for checkout.session.completed and checkout.session.async_payment_succeeded on the same origin at /.netlify/functions/member?action=stripe. No live keys on this path. Use separate sandbox settings per context. Test purchases are non-spendable. Do not activate the legacy paid route for these accounts.
+
+## Workspace
+
+The public homepage links to /hub/#join and /hub/#login. Signed-in visitors opening /hub/ land on /hub/#workspace. Member actions save and clear operate on canonical synthetic configurations only. The account keeps at most 450 unique setups. Posted public scores are separate from personal records. Arena POST and blind evaluation require an active passkey session. Public leaderboard reads remain anonymous.
+
+Browser aliases, team plans and receipts are scoped to the current member on the device. Legacy local runs are left untouched and never automatically attached to a new identity. No billing, payout or model deployment permissions change.

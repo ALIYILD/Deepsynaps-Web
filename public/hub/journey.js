@@ -10,7 +10,7 @@ function journeyMark(key){
 }
 function journeySteps(){
  const f=journeyRead(journeyKey,{}),has=k=>f[k]===true||journeyTransient.has(k)
- const lessons=journeyRead('ds-course-1',[]),runs=journeyRead('ds-hub-v2-runs',[])
+ const lessons=journeyRead('ds-course-1',[]),runs=(hubUser?.setups||[]).map(x=>({task:Number(x[0])}))
  const count=Array.isArray(lessons)?lessons.slice(0,3).filter(x=>x===true).length:0
  const tasks=new Set((Array.isArray(runs)?runs:[]).map(r=>r?.task).filter(i=>Number.isInteger(i)&&i>=0&&i<6))
  const next=[0,1,2,3,4,5].find(i=>!tasks.has(i))??0

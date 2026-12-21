@@ -1,3 +1,4 @@
+import {activeSession} from './_hub/membership.mjs'
 import {getStore} from '@netlify/blobs'
 import {decode} from '../../public/hub/sensor.mjs'
 import {version,evaluate} from './_hub/review.mjs'
@@ -9,6 +10,8 @@ export default async function(req){
  const k=await req.text()
  if(k.length>24||!decode(k))return out({error:'Invalid configuration'},400)
  try{
+ const members=getStore({name:url.origin==='https://deepsynaps.ai'?'hub-members-1':'hub-members-1-preview',consistency:'strong'})
+ if(!await activeSession(req,members))return out({error:'Sign in first.'},401)
  const store=getStore({name:url.origin==='https://deepsynaps.ai'?version:version+'-preview',consistency:'strong'})
  const report=await evaluate(store,k)
  if(!report||report.configuration!==k)throw Error()

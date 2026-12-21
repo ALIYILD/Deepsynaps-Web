@@ -19,9 +19,9 @@ const palettes=['#36f3c4','#63bcff','#bb9aff','#ff9962','#ff8ecc','#f4d167']
 const icons=['play','nerve','check','evaluation','models','architecture']
 const service='/.netlify/functions/arena'
 let sessionOnly=false,opponent=null
-function read(k,d){try{return JSON.parse(localStorage.getItem('ds-hub-v2-'+k))??d}catch{return d}}
-function save(k,v){try{localStorage.setItem('ds-hub-v2-'+k,JSON.stringify(v))}catch{sessionOnly=true;toast('Storage unavailable. This change lasts only in this tab.')}}
-let runs=read('runs',[]).filter?.(validRun)||[],profile=read('name',''),current=runs[0]||{task:1,agents:3,rate:30,memory:50},subject='Evaluation',notes='',kind='Research'
+function read(k,d){try{return JSON.parse(localStorage.getItem(memberKey(k)))??d}catch{return d}}
+function save(k,v){try{localStorage.setItem(memberKey(k),JSON.stringify(v))}catch{sessionOnly=true;toast('Storage unavailable. This change lasts only in this tab.')}}
+let runs=(hubUser?.setups||[]).map(decode).filter(validRun),profile=read('name',''),current=runs[0]||{task:1,agents:3,rate:30,memory:50},subject='Evaluation',notes='',kind='Research'
 function validRun(c){return c&&decode(code(c))}
 const act=(id,label,icon='play',primary=false)=>`<button class="${primary?'primary':'outline'}" data-hue="${icon}" data-op="${id}">${glyph(icon)}${esc(label)}</button>`
 const link=(route,label,icon='models')=>`<a class="outline" data-hue="${icon}" href="#${route}">${glyph(icon)}${esc(label)}</a>`
@@ -37,12 +37,12 @@ function home(){
  <section class="panel cm-feature">${tag('Featured challenge  /  M2')}<h2>Can a learner adapt<br>without forgetting?</h2><p>Reverse the signal, restore it and measure what the learner remembers. Start free in your browser.</p>${buttons(act('task1','Enter the Arena','play',true)+link('leaderboard','View rankings','playground')+link('enterprise','Sponsor a challenge','pilots'))}</section>
  <div class="heading"><h2>Six intelligence challenges</h2></div><div class="grid">${tasks.map((t,i)=>card(i,'M'+(i+1),t,objectives[i],act('task'+i,'Try challenge',icons[i]))).join('')}</div>
  <div class="heading"><h2>Work together</h2></div><div class="grid">${card(2,'Discussion','How much memory is enough?','Send a question or a finding for moderator review. Include a configuration ID so others can reproduce it.',link('forum/1','Join discussion','collaborate'))}${card(1,'Research papers','Publish a method','Read the lab library or propose a paper with a public link, a method and its limitations.',link('research','Library')+act('paper','Propose paper','research'))}${card(3,'Collaboration','Find a research partner','Tell us which challenge you work on and what expertise would help.',act('partner','Find collaborators','applications'))}</div>
- <div class="heading"><h2>Contributor profile</h2></div><section class="panel"><p>Stored on this browser only. Public rankings identify configurations, never your name.</p><form id="profile" class="buttons"><input class="search" name="alias" maxlength="36" required aria-label="Contributor alias" placeholder="Choose an alias" value="${esc(profile)}"><button class="primary">Save alias</button></form><p>${runs.length} saved runs · ${new Set(runs.map(c=>c.task)).size} of 6 challenges tried</p>${buttons(link('rewards','My progress','pilots')+link('account','Account access','collaborate')+act('forget','Clear local profile & runs','reset'))}</section>`)}
+ <div class="heading"><h2>Contributor profile</h2></div><section class="panel"><p>Your alias stays on this browser. Setups sync with your account. Public rankings identify configurations, never your name.</p><form id="profile" class="buttons"><input class="search" name="alias" maxlength="36" required aria-label="Contributor alias" placeholder="Choose an alias" value="${esc(profile)}"><button class="primary">Save alias</button></form><p>${runs.length} saved runs · ${new Set(runs.map(c=>c.task)).size} of 6 challenges tried</p>${buttons(link('rewards','My progress','pilots')+link('account','Account access','collaborate')+act('forget','Clear alias and account setups','reset'))}</section>`)}
 function arena(){
  return block('Intelligence Arena','Sensor lab and model factory · Configure a small online learner. No account or real-world data required.',`
  <div class="columns"><section class="panel">${tag('01 / Sensor lab')}${taskPick()}<p>${objectives[current.task]}</p>${tag('02 / Model factory')}
  ${[['agents','Agents',groups],['rate','Learning rate (%)',rates],['memory','Recall blend (%)',memories]].map(([key,label,values])=>`<div class="field"><label for="cm-${key}">${label}</label><select data-param="${key}" id="cm-${key}">${opts(values,current[key])}</select></div>`).join('')}
- ${buttons(act('run','Run & save','play',true)+act('reset','Baseline','reset'))}</section><section class="panel" id="cm-result"></section></div>${lesson}
+ ${buttons(act('run',hubUser?'Run & save':'Sign up to save','play',true)+act('reset','Baseline','reset'))}</section><section class="panel" id="cm-result"></section></div>${lesson}
  <div class="heading"><h2>Recent experiments</h2></div><div id="cm-history"></div>`)}
 function plot(c){
  const {rows}=simulate(c),path=k=>rows.map((r,i)=>(i?'L':'M')+(i*3)+' '+(98-r[k]*76).toFixed(1)).join('')
@@ -64,14 +64,14 @@ function results(root){
 function historyRows(list,shared=false){return list.map((c,i)=>`<button class="hit" data-op="${shared?'face':'load'}${code(c)}"><span>${shared?'#'+(i+1)+' · ':''}${tasks[c.task]} · ${c.agents} agents · ${c.rate}% learning · ${c.memory}% recall</span><b>${score(c).toFixed(3)} ↗</b></button>`).join('')}
 function board(){
  const local=rank(runs.filter(c=>c.task===current.task))
- return block('Leaderboard','A public ranking of settings, independent of contributor identity. Higher scores are better.',taskPick()+'<section class="panel"><h2>Shared configurations</h2><p>Select a setup to reproduce it. Change one setting, compare the scores and post your own result.</p><div id="cm-board" role="status">Loading scores…</div>'+buttons(act('reload','Refresh','reset')+link('arena','Open Arena','play'))+'</section><div class="heading"><h2>Personal bests on this device</h2></div>'+(local.length?historyRows(local.slice(0,10)):'<p>No saved runs for this challenge yet.</p>')+lesson)
+ return block('Leaderboard','A public ranking of settings, independent of contributor identity. Higher scores are better.',taskPick()+'<section class="panel"><h2>Shared configurations</h2><p>Select a setup to reproduce it. Change one setting, compare the scores and post your own result.</p><div id="cm-board" role="status">Loading scores…</div>'+buttons(act('reload','Refresh','reset')+link('arena','Open Arena','play'))+'</section><div class="heading"><h2>Personal bests in your account</h2></div>'+(local.length?historyRows(local.slice(0,10)):'<p>No saved runs for this challenge yet.</p>')+lesson)
 }
 function bounties(){
  return block('Bounties','Open research briefs · Proposed awards only. No funded prizes or payment commitments.',`<div class="grid">${topics.map((t,i)=>card(i,amounts[i].toLocaleString('en-GB')+' proposed credits',t,prompts[i],act('apply'+i,'Prepare submission',icons[i]))).join('')}</div><div class="panel"><h2>How review works</h2><p>Reviewers check originality, rights and reproducibility. A candidate improvement needs independent testing on unseen examples, retention checks and human approval. Nothing is automatically trained or deployed.</p>${buttons(link('enterprise','Sponsor a bounty','pilots')+link('rewards','Reward policy'))}</div>`)
 }
 function rewards(){
  const done=new Set(runs.map(c=>c.task)),better=runs.some(c=>score(c)>score({...c,agents:1,rate:15,memory:0}))
- return block('Rewards','Practice milestones stay in this browser. They carry no cash value and never change a billing balance.',`<section class="panel cm-feature">${tag('Local progress')}<div class="cm-figure">${done.size} / 6</div><progress max="6" value="${done.size}"></progress><p>${esc(profile||'Explorer')} · ${runs.length} distinct saved setups</p>${buttons(link('account','Verify practice','check')+link('start','My progress')+link('arena','Try another challenge','play')+act('portfolio','Export portfolio','download'))}</section><div class="grid">${[['First signal',runs.length>0,'Save an experiment.'],['Baseline breaker',better,'Beat the default single learner.'],['All six',done.size===6,'Save a run in each challenge.']].map(([title,on,d],i)=>card(i,on?'Earned locally':'Locked',title,d,link('arena','Explore'))).join('')}</div><div class="panel"><h2>Contribution credits</h2><p>Future credits would be non-transferable and subject to review, eligibility and monthly limits. No credits are being issued. Practice scores are separate from verified research contributions.</p>${buttons(link('bounties','See proposed awards','pilots')+link('account','Account & credits')+link('portfolio','Contributor profile')+link('teams','Plan credits','pilots'))}</div>`)
+ return block('Rewards','Practice milestones reflect saved account setups. They carry no cash value and never change a billing balance.',`<section class="panel cm-feature">${tag('Practice progress')}<div class="cm-figure">${done.size} / 6</div><progress max="6" value="${done.size}"></progress><p>${esc(profile||'Explorer')} · ${runs.length} distinct saved setups</p>${buttons(link('account','Verify practice','check')+link('start','My progress')+link('arena','Try another challenge','play')+act('portfolio','Export portfolio','download'))}</section><div class="grid">${[['First signal',runs.length>0,'Save an experiment.'],['Baseline breaker',better,'Beat the default single learner.'],['All six',done.size===6,'Save a run in each challenge.']].map(([title,on,d],i)=>card(i,on?'Completed':'Locked',title,d,link('arena','Explore'))).join('')}</div><div class="panel"><h2>Contribution credits</h2><p>Future credits would be non-transferable and subject to review, eligibility and monthly limits. No credits are being issued. Practice scores are separate from verified research contributions.</p>${buttons(link('bounties','See proposed awards','pilots')+link('account','Account & credits')+link('portfolio','Contributor profile')+link('teams','Plan credits','pilots'))}</div>`)
 }
 function market(){
  return block('Marketplace','Explore free research tools or propose a community resource for review.',`<div class="grid">${card(0,'Free · Dataset','Synthetic signal generator','Download 180 labelled samples with predictions and reproducible settings.',act('data','Download JSON','download'))}${card(2,'Free · Template','Multi-agent learner','Experiment with five local learners and memory recovery.',act('template','Load template','playground'))}${card(1,'Free · Developer','Model catalogue','Use machine-readable research metadata in your own tools.',link('developers','Open API'))}</div><section class="panel"><h2>Propose a listing</h2><p>Submit a public link and licensing information for a tool, dataset or simulator. No paid listings, file uploads or automatic publication.</p>${buttons(act('listing','Submit resource','applications'))}</section>`)
@@ -143,7 +143,8 @@ export function mount(root,page){
  if(page==='leaderboard')shared(root)
  if(page==='enterprise'){estimate(root);root.oninput=()=>estimate(root)}
  if(page==='contribute')root.querySelector('form').onsubmit=sendForm
- if(page==='community')root.querySelector('form').onsubmit=e=>{e.preventDefault();profile=e.target.elements.alias.value.trim();save('name',profile);if(!sessionOnly)toast('Alias saved on this device')}
+ if(page==='community'&&!hubUser)root.querySelector('#profile').parentElement.innerHTML='<p>Create a free workspace to keep your setups and earn practice badges.</p><a class="primary" href="#join">Get started free</a>'
+ if(page==='community'&&hubUser)root.querySelector('form').onsubmit=e=>{e.preventDefault();profile=e.target.elements.alias.value.trim();save('name',profile);if(!sessionOnly)toast('Alias saved on this device')}
  root.onchange=e=>{
  const el=e.target
  if(el.id==='mission'){opponent=null;current={...current,task:el.selectedIndex};mount(root,page)}
@@ -156,9 +157,18 @@ export function mount(root,page){
  if(op==='reset'){opponent=null;current=baseline();mount(root,page)}
  if(op==='template'){opponent=null;current={task:4,agents:5,rate:30,memory:75};go('arena')}
  if(op==='run'){
- runs=[{...current},...runs.filter(c=>code(c)!==code(current))].slice(0,450)
- save('runs',runs);results(root);if(!sessionOnly)toast('Experiment saved locally')
- root.querySelector('#cm-result').scrollIntoView({block:'nearest'})
+ if(!hubUser){
+  try{sessionStorage.setItem('arena-return',code(current))}catch{}
+  go('join');return
+ }
+ b.disabled=true
+ try{
+  const saved=await workspaceCall('save',{setup:code(current)})
+  hubUser.setups=saved.setups
+  runs=saved.setups.map(decode)
+  if(root.isConnected){results(root);toast('Experiment saved to your account')}
+ }catch{toast('Could not save. Refresh and try again.')}
+ finally{b.disabled=false}
  }
  if(op==='leave'){opponent=null;results(root)}
  if(op.startsWith('load')||op.startsWith('face')){
@@ -188,7 +198,7 @@ export function mount(root,page){
  const res=await fetch(service,{method:'POST',headers:{'Content-Type':'application/json'},body:code(c),signal:AbortSignal.timeout(10000)})
  if(!res.ok||(await res.json()).score!==score(c))throw Error()
  el.innerHTML='Configuration ranked. <a class="source" href="#leaderboard">See leaderboard →</a>'
- }catch{el.textContent='Score posting could not be confirmed. Your local run is unchanged.';b.disabled=false}
+ }catch{el.textContent='Score posting could not be confirmed. Your saved run is unchanged.';b.disabled=false}
  }
  if(op==='review')prepare('Research',tasks[current.task]+' · '+code(current),JSON.stringify({...record(current),receipt:read('receipts',{})[code(current)]?.receipt,comparedWith:opponent?record(opponent):undefined},null,2)+'\n\nWhat I observed — \nLimitations — ')
  if(op.startsWith('apply'))prepare('Research',topics[i],prompts[i]+'\n\nMethod — \nResults — \nLimitations — ')
@@ -200,7 +210,7 @@ export function mount(root,page){
  if(op.startsWith('plan'))prepare('Credit interest',plans[i][0]+' credit pack',root.querySelector('#cm-volume').value+' monthly requests × '+root.querySelector('#cm-cost').value+' credits per request. Please advise on availability.')
  if(op==='save')download('deepsynaps-brief.json',Object.fromEntries(new FormData(b.form)))
  if(op==='again')mount(root,page)
- if(op==='forget'&&confirm('Clear your alias and saved experiments from this browser? Shared public scores are unaffected.')){runs=[];profile='';journeyTransient.clear();try{localStorage.removeItem(journeyKey)}catch{}save('runs',[]);save('name','');save('receipts',{});mount(root,page)}
+ if(op==='forget'&&confirm('Clear this browser’s alias and all Arena setups from your account? Shared public scores are unaffected.')){try{await workspaceCall('clear')}catch{return toast('Unable to clear. Please retry.')}hubUser.setups=[];runs=[];profile='';journeyTransient.clear();try{localStorage.removeItem(journeyKey)}catch{}save('name','');save('receipts',{});mount(root,page)}
  }
 }
 export function fromLink(k){const c=decode(k);if(c){opponent=null;current=c}}
