@@ -28,8 +28,8 @@ export default function Privacy() {
 
           <div className="mt-12 space-y-10">
             <Block title="AI Hub developer accounts">
-              <p>Passkey accounts use a random identifier. We store a public credential, API key fingerprints, saved Arena settings and verified challenge results in Netlify storage. Biometric data stays on your device. Essential sign-in cookies expire after eight hours. API keys expire after 90 days and can be revoked earlier.</p>
-              <p>Use synthetic data for experiments. Saving an Arena run stores four settings with your account so you can resume on other devices. Clear them in Community. Aliases, receipts and team plans stay in this browser until cleared. Use Account &amp; keys to delete a passkey account. Public configuration scores are separate and do not identify contributors.</p>
+              <p>Passkey accounts use a random identifier. We store a public credential, API key fingerprints, saved Arena settings and verified challenge results in Netlify storage. Biometric data stays on your device. We store passkey public credentials, optional prediction limits and daily authenticated request and sample counts. The usage view covers 30 days. No raw prediction inputs are kept in that record. Essential sign-in cookies expire after eight hours. API keys expire after 90 days and can be revoked earlier.</p>
+              <p>Use synthetic data for experiments. Saving an Arena run stores four settings with your account so you can resume on other devices. Clear them in Community. Aliases, receipts and team plans stay in this browser until cleared. Use Account &amp; keys to delete a passkey account. An optional team board stores the settings you explicitly share, an invitation fingerprint and a reference from each joined account. Closing the board ends access. Public configuration scores are separate and do not identify contributors.</p>
             </Block>
             <Block title="What we collect">
               <p>

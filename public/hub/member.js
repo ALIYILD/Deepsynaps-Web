@@ -25,12 +25,13 @@ window.memberView=async function(box,visitor=false){
    root.innerHTML=`<div class="eyebrow">Secure access · Passkey</div>
    <p>Use Touch ID, Face ID or your device PIN. If you already have a passkey, sign in with it to keep your saved work.</p>
    <div class="buttons">${join?signup+login:login+signup}</div>
-   <p>Each new passkey creates a separate account. Keep your passkey backed up. There is no email recovery.</p>
+   <p>Create free account starts a separate workspace. Add a backup passkey in Account & keys. Keep your passkey backed up. There is no email recovery.</p>
    <details><summary>Privacy and session details</summary><p>Sessions last up to eight hours. Your biometrics stay on your device. We store your public credential, API key fingerprints, saved Arena setups and verified practice results. <a class="source" href="/privacy">Privacy policy ↗</a></p></details>
-   <a class="source" href="/awim/simulator">Try the public AWIM demo ↗</a>`
+   <a class="source" href="/awim/simulator">Try the public AWIM demo ↗</a><p><a class="source" href="/support">Get help</a> · <a class="source" href="/terms">Beta terms</a> · <a class="source" href="/acceptable">Acceptable use</a></p>`
    return
   }
   const earned=Object.values(state.earned)
+  const today=state.usage.find(x=>x.day===state.day)?.calls||0
   root.innerHTML=`<div class="eyebrow">Signed in · ${esc(state.id)}</div><h2>Developer workspace</h2>
    <div class="buttons">${button('logout','Sign out')}<a class="outline" href="#arena">Open Arena ↗</a></div>
    <section class="panel"><h3>${esc(state.release)} · Free access</h3>
@@ -47,17 +48,53 @@ ${esc(JSON.stringify(sample))}</pre></section>
    <p>Earn one badge per task by beating the public baseline. The server checks your setup and records a private synthetic evaluation. Badges have no cash value and never authorise model deployment.</p>
    <div id="earned-list"></div><div class="buttons">${button('award','Check saved setups')}<a class="outline" href="#rewards">Practice milestones ↗</a></div></section>
    <section class="panel"><h3>Billing</h3>${state.checkout?`<p>Sandbox balance · ${state.balance} test credits. No real charges or cash value.</p>${button('checkout','Test checkout · '+state.checkout.credits+' credits')}`:'<p>Paid access is off. You can use DS Signal for free.</p>'}</section>
+   <section class="panel"><h3>Prediction usage</h3>
+   <p id="usage-today">${today} requests today · ${state.limit?state.limit+' daily limit':'no personal cap'} · 0 credits charged</p>
+   <p>${state.usage.reduce((sum,d)=>sum+d.calls,0)} authenticated calls over 30 days. Public demos are separate. Limits reset at midnight UTC.</p>
+   <div class="field"><label for="daily-limit">Maximum daily requests · 0 removes your personal cap</label><input type="number" id="daily-limit" min="0" max="100000" step="1" value="${state.limit}" required></div>
+   <div class="buttons">${button('limit','Save limit')}${button('export','Download activity & setups')}</div>
+   <details><summary>Activity by day</summary>${state.usage.map(d=>'<p>'+esc(d.day)+' · '+d.calls+' calls · '+d.samples+' samples</p>').join('')||'<p>Run a test prediction to start tracking.</p>'}</details></section>
+   <section class="panel"><h3>Security & backup</h3>
+   ${state.backup?'<p>Backup passkey registered. Either passkey can open this workspace.</p>':'<p>Within five minutes of signing in, add a second passkey. Use a different device or password manager so you can still sign in if you lose the first.</p>'+button('backup','Add backup passkey')}
+   <div class="buttons">${button('signoutAll','Sign out on all devices')}</div>
+   <p>Signing out leaves API keys active. Revoke unneeded keys separately.</p>
+   <details><summary>Restore saved experiments</summary><p>Import the setups from an activity export. This merges settings only. Credentials, badges and balances cannot be imported.</p>
+   <input id="restore-file" type="file" accept="application/json" aria-label="Saved experiments JSON">${button('restore','Import setups')}</details></section>
+   <section class="panel"><h3>Credit history</h3>
+   ${state.history.map(x=>'<p>'+(x.at?new Date(x.at).toLocaleDateString():'Earlier test')+' · +'+x.amount+' test credits</p>').join('')||'<p>No transactions. Your free account has no payment method on file with the Hub.</p>'}
+   <a class="source" href="/refunds">Payment policy ↗</a></section>
    <details><summary>Manage account</summary><p>Deleting your account removes server credentials and practice results. Browser-only progress stays on this device.</p>${button('delete','Delete account')}</details>`
   root.querySelector('#earned-list').innerHTML=earned.map(r=>`<p>✓ Task ${Number(r.setup.split('-')[0])+1} · Score ${Number(r.points).toFixed(3)} · ${esc(r.setup)}</p>`).join('')
   root.querySelector('#member-keys').innerHTML=state.keys.map(k=>`<p>••••${esc(k.suffix)} · Expires ${new Date(k.expires).toLocaleDateString()} ${button('revoke-'+esc(k.id),'Revoke')}</p>`).join('')
  }
  async function act(op){
-  if(op==='register'||op==='login'){
+  if(op==='export'){
+   download('hub-activity.json',{version:1,setups:state.setups,usage:state.usage,earned:state.earned,history:state.history})
+   return
+  }
+  if(op==='restore'){
+   const file=root.querySelector('#restore-file').files[0]
+   if(!file||file.size>200000)return info('Choose a Hub activity export under 200 KB.')
+   const backup=JSON.parse(await file.text())
+   await call('restore',{setups:backup.setups})
+   switchMember('workspace');return
+  }
+  if(op==='limit'){
+   const field=root.querySelector('#daily-limit')
+   if(!field.reportValidity())return
+   await call('limit',{limit:field.valueAsNumber});await display();return info('Daily limit saved.')
+  }
+  if(op==='signoutAll'){
+   if(!confirm('End all Hub sessions? API keys remain active.'))return
+   await call('signoutAll');switchMember('login');return
+  }
+  if(op==='register'||op==='login'||op==='backup'){
    const lib=window.SimpleWebAuthnBrowser
+   if(op==='backup'&&!globalThis.confirm('Use a separate trusted device or password manager. Anyone with this passkey will have full access. Continue?'))return
    if(!lib?.browserSupportsWebAuthn())throw Error('Open the site in a passkey-enabled browser.')
    const {options,challenge}=await call('begin',{mode:op})
-   const response=await (op==='register'?lib.startRegistration:lib.startAuthentication)({optionsJSON:options})
-   await call('finish',{challenge,response});switchMember(returnPage());return
+   const response=await (op==='login'?lib.startAuthentication:lib.startRegistration)({optionsJSON:options})
+   await call('finish',{challenge,response});if(op==='backup'){await display();return info('Backup passkey added.')}switchMember(returnPage());return
   }
   if(op==='issue'){
    const {key}=await call('issue')
@@ -71,6 +108,7 @@ ${esc(JSON.stringify(sample))}</pre></section>
   }
   if(op==='predict'){
    const result=await call('predict',sample)
+   await display()
    root.querySelector('#member-result').textContent='Next reading · '+result.next.toFixed(5)+' · '+result.count+' samples · 0 credits'
    return
   }

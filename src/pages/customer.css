@@ -1,0 +1,10 @@
+.customer-page{max-width:880px;margin:auto;padding:145px 24px 76px;color:#ecf5ff;overflow-wrap:anywhere}
+.customer-page h1{font-size:clamp(34px,5vw,58px);line-height:1.06;letter-spacing:-.04em;margin:24px 0}
+.customer-page nav{display:flex;flex-wrap:wrap;gap:10px 18px;margin-bottom:30px}
+.customer-page a,.customer-page .card-link{display:inline-flex;gap:7px;align-items:center;color:#6de5dc;font-weight:600;cursor:pointer;min-height:40px}
+.customer-page a[aria-current],.customer-page a:hover{color:white;text-decoration:underline}
+.customer-page article{padding:24px;background:#101b33;border:1px solid #293c5c;border-radius:18px;margin:18px 0}
+.customer-page h2,.health-row{display:flex;align-items:center;gap:10px;font-size:20px;line-height:1.25}
+.customer-page p{color:#c1d0e7;line-height:1.75;margin:10px 0}
+.health-row{justify-content:space-between;padding:12px 0;font-size:16px}
+.health-row strong{color:#8dd9ff}

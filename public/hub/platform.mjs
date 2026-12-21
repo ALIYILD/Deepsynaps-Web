@@ -141,7 +141,7 @@ function portfolio(){
  }).join('')+actions(link('start',T('My progress','İlerlemem'))+link('rewards',T('Milestones','Başarılar'))+link('bounties',T('Bounties','Araştırma çağrıları'))+link('teams',T('Credit planning','Kredi planlama'))))
 }
 function teams(){
- return title('teams',T('Estimates saved in this browser. Use aliases only. No invitations, permissions, credits or charges are created.','Tahminler bu tarayıcıda saklanır. Yalnızca takma ad kullanın. Davet, yetki, kredi veya ödeme oluşturulmaz.'))+
+ return title('teams',T('Share selected Arena setups on a team board. The separate budget planner stays on your device and makes no charges.','Bütçe planı bu tarayıcıda saklanır. Yalnızca takma ad kullanın. Davet, yetki, kredi veya ödeme oluşturulmaz.'))+
  panel(T('Team & usage','Ekip ve kullanım'),`<form id="addTeam"><div class="lab-tiles">${field('aliasTeam',T('Team alias','Ekip kısa adı'),'<input id="aliasTeam" required maxlength="30" placeholder="Lab 1">')}
  ${field('roleTeam',T('Planned role','Planlanan rol'),`<select id="roleTeam">${opts([['owner',T('Owner','Yönetici')],['builder',T('Developer','Geliştirici')],['reviewer',T('Reviewer','İncelemeci')]])}</select>`)}
  ${field('calls',T('Monthly requests','Aylık istek'),'<input type="number" id="calls" min="0" max="1000000" value="500" required>')}
@@ -220,7 +220,7 @@ export function mount(root,key){
  root.lang=tr?'tr':'en'
  root.innerHTML=`<nav class="cm-tabs" aria-label="${T('Platform tools','Platform araçları')}">${Object.entries(tabs).map(([k,pair])=>`<a href="#${k}" ${k===key?'aria-current="page"':''}>${T(...pair)}</a>`).join('')}${button('lang',tr?'English':'Türkçe','collaborate')}</nav>`+({signal,teams,clients,versions,portfolio,papers})[key]()
  if(key==='signal')setupSignal(root)
- if(key==='teams')plan(root)
+ if(key==='teams'){plan(root);teamBoard(root)}
  root.onclick=async e=>{
  const b=e.target.closest('[data-cmd]');if(!b)return
  const get=k=>root.querySelector('#'+k)
@@ -246,3 +246,36 @@ export function mount(root,key){
  }
 }
 }
+function teamBoard(root){
+ const box=document.createElement('section')
+ box.className='panel'
+ box.lang='en'
+ root.querySelector('.section-intro')?.after(box)
+ if(!box.isConnected)root.append(box)
+ const controls=(op,label)=>`<button type="button" class="outline" data-board="${op}">${label}</button>`
+ const links=list=>list?.map(k=>`<a class="outline" href="#arena/${esc(k)}">${esc(k)} ↗</a>`).join('')||'No setups shared yet.'
+ async function run(op){
+  if(box.getAttribute('aria-busy')==='true')return
+  if(op==='stop'&&!confirm('Close this board and revoke all access?'))return
+  if(op==='invite'&&box.querySelector('[data-board=stop]')&&!confirm('A new code will revoke all previous access. Continue?'))return
+  box.setAttribute('aria-busy','true')
+  try{
+   const data=await workspaceCall('board',{op,setup:box.querySelector('select')?.value,code:box.querySelector('#join-code')?.value.trim()})
+   box.innerHTML=`<h2>Shared experiments</h2>
+    <p>Send the invitation code privately. Anyone with the code and a Hub account can join for 24 hours. They can read only the settings you publish here. Access continues until you replace the code or close the board.</p>
+    <div class="buttons">${controls('invite',data.own?'Replace invitation':'Create invitation')}${data.own?controls('stop','Close board'):''}</div>
+    ${data.invite?`<div class="field"><label for="board-code">Invitation code · copy now</label><input id="board-code" readonly value="${esc(data.invite)}"></div>`:''}
+    ${data.own?`<h3>My board</h3><div class="buttons">${links(data.own)}</div>${hubUser.setups.length?`<div class="field"><label for="share-setup">Saved setup</label><select id="share-setup">${hubUser.setups.map(k=>'<option>'+esc(k)+'</option>').join('')}</select></div>${controls('share','Share setup')}`:'<a class="source" href="#arena">Save an Arena setup first ↗</a>'}`:''}
+    <h3>Join a colleague’s board</h3>
+    ${data.linked?`<div class="buttons">${data.joined?links(data.joined):'Access ended.'}${controls('leave','Leave board')}${controls('read','Refresh')}</div>`:`<div class="field"><label for="join-code">Invitation code</label><input id="join-code" autocomplete="off" maxlength="108"></div>${controls('join','Join board')}`}
+    <p role="status"></p>`
+  }catch(e){
+   const msg=box.querySelector('[role=status]')
+   if(msg)msg.textContent=e.message
+   else box.innerHTML='Board unavailable. '+controls('read','Retry')
+  }finally{box.removeAttribute('aria-busy')}
+ }
+ box.onclick=e=>{const op=e.target.closest('[data-board]')?.dataset.board;if(op)run(op)}
+ run('read')
+}
+

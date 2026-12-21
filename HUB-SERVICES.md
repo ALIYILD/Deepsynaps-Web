@@ -36,3 +36,15 @@ Browser aliases, team plans and receipts are scoped to the current member on the
 ## Hub sign-in boundary
 
 The bare Hub URL and workspace links require an active passkey session. The overview, sidebar, search and member tools remain hidden until session verification. Explicit public experiments and catalogue links use a separate visitor layout. After the Netlify build, run node scripts/check-hub-access.cjs with Playwright installed to exercise both layouts, logout, browser history and expiry at two viewport widths.
+
+## Customer beta operations
+
+Accounts support two independent passkeys. A signed-in member can add a backup within five minutes of a new login. Both passkeys open the same account. Global sign-out invalidates existing Hub sessions but preserves API keys. If a device is compromised, revoke its API keys too. There is no support override for lost credentials. A setup export is portable and intentionally cannot restore an identity, access keys, payment history or earned badges.
+
+Authenticated DS Signal predictions count toward the optional daily account limit across keys and browser sessions. UTC daily totals contain request and sample counts only. A concurrent account edit can return 409. Retry with backoff. Contact support if conflicts persist. Public prediction examples remain free and separately rate limited.
+
+The team board is a read-only sharing feature, separate from the local budget planner. Invite codes are bearer invitations for 24 hours. Use a trusted channel. Replacing the code revokes existing viewers. Closing the board, clearing setups or deleting the owner ends access. The latest 25 explicitly selected configurations are shared. No keys, balances or raw traces are shared. Public invitation links are untracked and do not earn money.
+
+The existing hourly Netlify job checks four public services and stores up to 24 redacted observations. Inspect /status and the function logs after deployment. Confirm the first scheduled observation before relying on the history. Site checks cannot verify email delivery, payment settlement or passkey ceremonies. Test those separately. If an incident requires rollback, preserve session epoch checks, disable checkout, and avoid reverting to code that ignores session revocation or usage limits.
+
+Run node --test tests/*.test.mjs scripts/check-workspace.mjs scripts/check-customer.mjs netlify/functions/_deepy/*.test.mjs and the Playwright Hub check before release. A separate sandbox, verified provider configuration, identity linking, a signed commercial agreement as appropriate, approved model endpoint and independently reconciled payment ledger remain prerequisites for paid service.

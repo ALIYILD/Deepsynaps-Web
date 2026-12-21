@@ -84,6 +84,10 @@ export function Footer() {
                   WhatsApp ↗
                 </a>
               </li>
+              <li><Link to="/support">Help centre</Link></li>
+              <li><Link to="/status">Service status</Link></li>
+              <li><Link to="/terms">Terms</Link></li>
+              <li><Link to="/refunds">Refunds</Link></li>
               <li>
                 <Link to="/privacy">Privacy</Link>
               </li>

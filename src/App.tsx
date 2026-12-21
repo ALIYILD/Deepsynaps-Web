@@ -1,3 +1,4 @@
+import Customer from "@/pages/Customer";
 import { useEffect } from "react";
 import { Routes, Route, useLocation, Navigate } from "react-router";
 import { Header } from "@/components/Header";
@@ -95,6 +96,12 @@ function App() {
           <Route path="/about" element={<LabAbout />} />
           <Route path="/academy" element={<Academy />} />
           <Route path="/consultations" element={<Consultations />} />
+          <Route path="/terms" element={<Customer page="terms" />} />
+          <Route path="/support" element={<Customer page="support" />} />
+          <Route path="/status" element={<Customer page="status" />} />
+          <Route path="/refunds" element={<Customer page="refunds" />} />
+          <Route path="/acceptable" element={<Customer page="acceptable" />} />
+          <Route path="/processing" element={<Customer page="processing" />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

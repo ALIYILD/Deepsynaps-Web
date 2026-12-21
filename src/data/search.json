@@ -114,5 +114,29 @@
   "/blogs/nerve-awim-adaptive-world-intelligence-research": [
     "AWIM: A Bio-Inspired Adaptive World Intelligence Architecture",
     "A formal architecture and research agenda for Hermes agents, persistent memory, typed decisions, predictive world models and optional hybrid quantum computation."
+  ],
+  "/terms": [
+    "AI Hub terms of use",
+    "AI Hub terms of use for the DeepSynaps AI Hub free research beta. Find support and access guidance."
+  ],
+  "/support": [
+    "Customer help centre",
+    "Customer help centre for the DeepSynaps AI Hub free research beta. Find support and access guidance."
+  ],
+  "/status": [
+    "Service status",
+    "Service status for the DeepSynaps AI Hub free research beta. Find support and access guidance."
+  ],
+  "/refunds": [
+    "Payments, cancellations and refunds",
+    "Payments, cancellations and refunds for the DeepSynaps AI Hub free research beta. Find support and access guidance."
+  ],
+  "/acceptable": [
+    "Acceptable use",
+    "Acceptable use for the DeepSynaps AI Hub free research beta. Find support and access guidance."
+  ],
+  "/processing": [
+    "Business data processing",
+    "Business data processing for the DeepSynaps AI Hub free research beta. Find support and access guidance."
   ]
 }
