@@ -16,10 +16,12 @@ window.memberView=async function(box){
  let state,busy=false
  async function display(){
   state=await call('me')
+  if(state.signedIn!==!!hubUser||state.signedIn&&state.scope!==hubUser.scope)return location.reload()
+  if(state.signedIn)hubUser=state
   if(!state.signedIn){
-   root.innerHTML=`<div class="eyebrow">Passkeys · No password</div><h2>Developer account</h2><p>Use Touch ID, Face ID or your device PIN. Each new passkey creates a separate account. Keep it synced or backed up. There is no email recovery.</p>
-   <p>The Hub stores your public credential, API key fingerprints and verified practice results. Your biometrics stay on your device. Sessions expire after eight hours.</p>
-   <div class="buttons">${button('login','Sign in',true)}${button('register','Create account')}<a class="outline" href="/privacy">Privacy ↗</a></div><p>Use the free DS Signal predictor from your own code. No payment required.</p><a class="source" href="#clients">Try without signing in ↗</a>`
+   root.innerHTML=`<div class="eyebrow">Passkeys · No password</div><h2>Free workspace</h2><p>Use Touch ID, Face ID or your device PIN. Each new passkey creates a separate account. Keep it synced or backed up. There is no email recovery.</p>
+   <p>The Hub stores your public credential, API key fingerprints saved Arena setups and verified practice results. Your biometrics stay on your device. Sessions expire after eight hours.</p>
+   <div class="buttons">${button('login','Sign in',location.hash==='#login')}${button('register','Create account',location.hash!=='#login')}<a class="outline" href="/privacy">Privacy ↗</a></div><p>Use the free DS Signal predictor from your own code. No payment required.</p><a class="source" href="#arena">Try without signing in ↗</a>`
    return
   }
   const earned=Object.values(state.earned)
@@ -37,7 +39,7 @@ Content-Type: application/json
 ${esc(JSON.stringify(sample))}</pre></section>
    <section class="panel"><h3>Verified practice · ${earned.length} / 6</h3>
    <p>Earn one badge per task by beating the public baseline. The server checks your setup and records a private synthetic evaluation. Badges have no cash value and never authorise model deployment.</p>
-   <div id="earned-list"></div><div class="buttons">${button('award','Check saved setups')}<a class="outline" href="#rewards">Local milestones ↗</a></div></section>
+   <div id="earned-list"></div><div class="buttons">${button('award','Check saved setups')}<a class="outline" href="#rewards">Practice milestones ↗</a></div></section>
    <section class="panel"><h3>Billing</h3>${state.checkout?`<p>Sandbox balance · ${state.balance} test credits. No real charges or cash value.</p>${button('checkout','Test checkout · '+state.checkout.credits+' credits')}`:'<p>Paid access is off. You can use DS Signal for free.</p>'}</section>
    <details><summary>Manage account</summary><p>Deleting your account removes server credentials and practice results. Browser-only progress stays on this device.</p>${button('delete','Delete account')}</details>`
   root.querySelector('#earned-list').innerHTML=earned.map(r=>`<p>✓ Task ${Number(r.setup.split('-')[0])+1} · Score ${Number(r.points).toFixed(3)} · ${esc(r.setup)}</p>`).join('')
@@ -49,7 +51,7 @@ ${esc(JSON.stringify(sample))}</pre></section>
    if(!lib?.browserSupportsWebAuthn())throw Error('Open the site in a passkey-enabled browser.')
    const {options,challenge}=await call('begin',{mode:op})
    const response=await (op==='register'?lib.startRegistration:lib.startAuthentication)({optionsJSON:options})
-   await call('finish',{challenge,response});await display();return
+   await call('finish',{challenge,response});switchMember(returnPage());return
   }
   if(op==='issue'){
    const {key}=await call('issue')
@@ -67,7 +69,8 @@ ${esc(JSON.stringify(sample))}</pre></section>
    return
   }
   if(op==='award'){
-   const runs=JSON.parse(localStorage.getItem('ds-hub-v2-runs')||'[]')
+   const {decode}=await import('./sensor.mjs')
+   const runs=state.setups.map(decode)
    const {code,valid,score}=await import('./sensor.mjs')
    const best=new Map()
    for(const c of runs.filter(valid)){
@@ -89,6 +92,7 @@ ${esc(JSON.stringify(sample))}</pre></section>
    if(!confirm('Revoke this API key now?'))return
    await call('revoke',{id:op.slice(7)})
   }
+  if(op==='delete'||op==='logout')return switchMember('overview')
   await display()
  }
  async function work(fn){

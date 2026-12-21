@@ -5,8 +5,8 @@ import { Link, NavLink, useLocation } from "react-router";
 const links = [
   { label: "AWIM", href: "/awim" },
   { label: "Research", href: "/research" },
-  { label: "NERVE", href: "/nerve" },
-  { label: "Blogs", href: "/blogs" },
+  { label: "Pricing", href: "/hub/#pilots" },
+  { label: "Community", href: "/hub/#community" },
   { label: "Applications", href: "/ecosystem" },
   { label: "The Lab", href: "/about" },
 ];
@@ -26,7 +26,26 @@ export function Brand({ onNavigate }: { onNavigate?: () => void }) {
     </Link>
   );
 }
+let checking: Promise<boolean> | undefined;
+export function useHubSession() {
+  const [active, setActive] = useState(false);
+  useEffect(() => {
+    const check = () => {
+      checking ??= fetch("/.netlify/functions/member?action=me", {
+      method: "POST", headers: {"Content-Type":"application/json"}, body: "{}",
+      cache: "no-store", signal: AbortSignal.timeout(8000)
+    }).then(r => r.json()).then(data => data.signedIn === true).catch(() => false).finally(() => { checking = undefined; });
+      void checking.then(setActive);
+    };
+    const restore = (event: PageTransitionEvent) => { if (event.persisted) check(); };
+    void check();
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, []);
+  return active;
+}
 export function Header() {
+  const active = useHubSession();
   const [open, setOpen] = useState(false);
   const location = useLocation();
   useEffect(() => setOpen(false), [location]);
@@ -65,14 +84,15 @@ export function Header() {
           <nav className="desktop-nav" aria-label="Main navigation">
             <a href="/hub/">AI Hub</a>
             {links.map((link) => (
-              <NavLink key={link.label} to={link.href}>
+              <NavLink reloadDocument={link.href.startsWith("/hub/")} key={link.label} to={link.href}>
                 {link.label}
               </NavLink>
             ))}
           </nav>
-          <Link to="/#collaborate" className="lab-button header-cta">
-            Work with us <ArrowRight size={15} />
-          </Link>
+          <a className="hub-entry" href={active ? "/hub/#workspace" : "/hub/#login"}>{active ? "My Hub" : "Sign in"}</a>
+          <a href={active ? "/hub/#arena" : "/hub/#join"} className="lab-button header-cta">
+            {active ? "Open Arena" : "Get started free"} <ArrowRight size={15} />
+          </a>
           <button
             className="mobile-toggle"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -91,7 +111,7 @@ export function Header() {
           >
             <a href="/hub/" onClick={() => setOpen(false)}>AI Hub</a>
             {links.map((link) => (
-              <Link
+              <Link reloadDocument={link.href.startsWith("/hub/")}
                 key={link.label}
                 to={link.href}
                 onClick={() => setOpen(false)}
@@ -99,6 +119,7 @@ export function Header() {
                 {link.label}
               </Link>
             ))}
+            <a href={active ? "/hub/#workspace" : "/hub/#join"}>{active ? "My workspace" : "Get started free"}</a>
             <Link
               className="lab-button"
               to="/#collaborate"

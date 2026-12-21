@@ -67,3 +67,12 @@
 #member-content [hidden]{display:none}
 #member-content .buttons{margin:16px 0}
 #member-message{color:#92f7e2}
+
+.workspace-grid{margin-top:24px}
+.workspace-grid a.panel{display:block;border-top:2px solid #44eacf;text-decoration:none;color:inherit}
+.workspace-grid a:nth-child(2n){border-color:#ad91ff}
+.workspace-grid a:nth-child(3n){border-color:#53baff}
+.workspace-grid a:hover,.workspace-grid a:focus-visible{background:#132449}
+.workspace-grid .glyph{width:30px;height:30px;color:#57e4e8;margin-bottom:12px}
+.workspace-grid a:nth-child(2n) .glyph{color:#bb9aff}
+.workspace-grid a:nth-child(3n) .glyph{color:#76bbff}

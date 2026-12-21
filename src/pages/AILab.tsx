@@ -1,3 +1,4 @@
+import { useHubSession } from "../components/Header";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import {
@@ -381,6 +382,7 @@ function ResearchStories() {
 }
 
 export function AILabHome() {
+  const active = useHubSession();
   return (
     <div className="ai-lab">
       <section className="lab-hero">
@@ -390,17 +392,16 @@ export function AILabHome() {
               <i className="status-dot" /> DeepSynaps AI Lab
             </span>
             <h1 className="awim-headline">
-              Adaptive World<br />
-              <span>Intelligence</span><br />
-              Model.
+              Living intelligence.<br />
+              <span>Learning from sensors.</span>
             </h1>
             <p>
-              AWIM is our research into how AI can learn from sensor signals. Specialist agents use memory to predict what happens next, then compare their predictions with what they observe.
+              What happens when the world changes? Our Adaptive World Intelligence Model (AWIM) explores how AI can learn from sensor readings, adapt to change and remember what worked before.
             </p>
             <div className="hero-actions">
-              <Link className="lab-button" to="/awim">
-                Explore AWIM <ArrowRight size={17} />
-              </Link>
+              <a className="lab-button" href={active ? "/hub/#workspace" : "/hub/#join"}>
+                {active ? "My workspace" : "Get started free"} <ArrowRight size={17} />
+              </a>
               <Link className="lab-button secondary" to="/awim/simulator">
                 Try the learning demo <ArrowRight size={17} />
               </Link>
@@ -409,14 +410,29 @@ export function AILabHome() {
               <a className="card-link" href="/hub/">
                 Open the AI Hub <ArrowRight size={16} />
               </a>
-              <span>Try sensor experiments and community challenges.</span>
+              <span>Explore public experiments without an account.</span>
             </div>
           </div>
           <NerveExplorer />
         </div>
-        <a href="#adaptive-learning" className="hero-scroll">
-          Explore the learning loop <ArrowDown size={14} />
+        <a href="#explore" className="hero-scroll">
+          Explore the Hub <ArrowDown size={14} />
         </a>
+      </section>
+      <section className="lab-container hub-paths" id="explore">
+        <span className="lab-eyebrow">DeepSynaps AI Hub</span>
+        <h2>From a signal to an experiment</h2>
+        <div>{[
+          ["01 / Explore", "Model catalogue", "Compare model designs, research status and available demos.", "models"],
+          ["02 / Experiment", "Signal Studio", "Change a sample signal and inspect the next predicted reading.", "signal"],
+          ["03 / Compete", "Intelligence Arena", "Tune a learner on six synthetic challenges and compare public scores.", "arena"],
+          ["04 / Contribute", "Community bounties", "Explore research briefs and propose a reproducible test.", "bounties"],
+          ["05 / Build", "Developer API", "Try DS Signal with Python or JavaScript. Create a free account for a key.", "clients"],
+          ["06 / Partner", "Pricing & pilots", "Explore free tools, proposed credit plans and private pilots for teams.", "pilots"]
+        ].map(([tag,title,body,path]) => <a key={path} href={"/hub/#"+path}>
+          <small>{tag} <ArrowRight size={17}/></small><h3>{title}</h3><p>{body}</p>
+        </a>)}</div>
+        <p>{active ? "Resume your saved Arena experiments." : "Create a free workspace to save setups, submit scores and earn verified practice badges."} <a className="card-link" href={active ? "/hub/#workspace" : "/hub/#join"}>{active ? "My workspace" : "Get started free"} ↗</a></p>
       </section>
       <AwimOverview />
       <AdaptiveLearning />

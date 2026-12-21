@@ -130,10 +130,10 @@ function versions(){
 }
 
 function portfolio(){
- const runs=read('ds-hub-v2-runs',[]),records=read('ds-hub-v2-receipts',{}),name=String(read('ds-hub-v2-name','')||'')
+ const runs=hubUser.setups.map(decode),records=read(memberKey('receipts'),{}),name=String(read(memberKey('name'),'')||'')
  const valid=(Array.isArray(runs)?runs:[]).filter(c=>c&&decode(code(c)))
  const medals=read('ds-course-1',[])
- return title('portfolio',T('Local profile. This summary belongs to this browser. No financial rewards or identity checks.','Yerel profil. Özet bu tarayıcıya aittir. Ödeme veya kimlik doğrulaması içermez.'))+
+ return title('portfolio',T('Saved account setups with a browser-only alias and receipts. No financial rewards or identity checks.','Deneyler hesabınızda, takma ad ve makbuzlar bu tarayıcıda saklanır. Ödeme veya kimlik doğrulaması içermez.'))+
  panel(T('Contributor profile','Katılımcı profili'),field('handle',T('Alias','Takma ad'),`<input id="handle" maxlength="36" value="${esc(name)}">`)+actions(button('alias',T('Save','Kaydet'),'play')+button('public',T('Export summary','Özeti indir'),'download'))+`<p id="profileStatus" role="status"></p><div class="lab-grid">${metric(T('Setups','Deneyler'),valid.length)}${metric(T('Lessons','Dersler'),(Array.isArray(medals)?medals:[]).filter(Boolean).length+'/3')}${metric(T('Local receipts','Yerel fişler'),Object.keys(records||{}).length)}</div>`)+
  panel(T('Best public-seed runs','En iyi yerel sonuçlar'),tasks.map((name,i)=>{
  const best=valid.filter(c=>c.task===i).map(c=>[c,score(c)]).sort((a,b)=>b[1]-a[1])[0]
@@ -150,7 +150,7 @@ function teams(){
  panel(T('Credit wallet · planning mode','Kredi cüzdanı · planlama'),field('budget',T('Target monthly credits','Aylık kredi hedefi'),'<input type="number" id="budget" min="0" max="1000000000" value="5000" required>')+
  `<div id="usage" aria-live="polite"></div><p>${T('The public Signal endpoint is free. These assumptions apply only to possible future paid workloads. Account balances and payments are disconnected.','Signal API ücretsizdir. Bu varsayımlar gelecekteki ücretli işler içindir. Hesap bakiyesi ve ödemeler bağlı değildir.')}</p>${actions(button('clearPlan',T('Clear plan','Planı sil'))+button('exportPlan',T('Export plan','Planı indir'),'download')+button('scope',T('Request proposal','Teklif iste'),'pilots')+link('account',T('Account status','Hesap durumu')))}`)
 }
-const planKey='ds-team-plan-v1'
+const planKey=memberKey('team-plan')
 let pendingPlan=null
 function plan(root){
  const get=k=>root.querySelector('#'+k)
@@ -231,7 +231,7 @@ export function mount(root,key){
  tr=!tr;save('ds-lang',tr?'tr':'en');mount(root,key);break
  case 'reproduce':download('signal-study.json',['shift','wave','pulse','noise'].map(type=>({type,...predict(sample(type))})));break
  case 'paper':prepare('Paper','Research submission','Study question — \nReproduction steps — \nLicence — \nLimitations — ');break
- case 'alias':if(save('ds-hub-v2-name',get('handle').value.trim())){get('profileStatus').textContent=T('Saved on this browser.','Bu tarayıcıya kaydedildi.');window.dispatchEvent(new Event('ds-profile'))}break
+ case 'alias':if(save(memberKey('name'),get('handle').value.trim())){get('profileStatus').textContent=T('Saved on this browser.','Bu tarayıcıya kaydedildi.');window.dispatchEvent(new Event('ds-profile'))}break
  case 'public':download('contributor.json',{alias:get('handle').value.trim(),summary:Array.from(root.querySelectorAll('.hit')).map(x=>x.innerText),verified:false});break
  case 'parity':{
  b.disabled=true;const output=get('parity')

@@ -16,6 +16,14 @@ const now=()=>Date.now()
 const fresh=x=>x.expires>now()
 const nameFor=c=>'account/'+hash(c)
 const sessionKey=s=>'session/'+ticketKey(s)
+export async function activeSession(req,store){
+ const token=req.headers.get('cookie')?.split(/;\s*/).find(x=>x.startsWith('__Host-dsm='))?.slice(11)
+ if(!valid(token))return false
+ const session=await store.get(sessionKey(token),json)
+ if(!session||!fresh(session))return false
+ const owner=await store.get(session.account,json)
+ return !!owner&&!owner.deleted
+}
 export async function member(req,store,reviews,billing){
  const url=new URL(req.url),action=url.searchParams.get('action'),rpID=url.hostname
  if(req.method!=='POST'||req.headers.get('content-type')?.split(';')[0]!=='application/json')return error('Use POST and JSON.',405)
@@ -92,7 +100,15 @@ export async function member(req,store,reviews,billing){
  a.keys=a.keys.filter(fresh)
  if(keyDigest&&!a.keys.some(k=>k.digest===keyDigest))return error('Key expired or revoked.',401)
  const save=async()=> (await store.setJSON(account,a,{onlyIfMatch:row.etag})).modified
- if(action==='me')return reply({signedIn:true,id:a.id.slice(0,8),release,keys:a.keys.map(({id,suffix,expires})=>({id,suffix,expires})),earned:a.earned,checkout:billing?.offer||null,balance:a.purchases.reduce((n,p)=>n+p.amount,0)})
+ if(action==='me')return reply({signedIn:true,setups:a.setups||[],scope:hash(a.id),id:a.id.slice(0,8),release,keys:a.keys.map(({id,suffix,expires})=>({id,suffix,expires})),earned:a.earned,checkout:billing?.offer||null,balance:a.purchases.reduce((n,p)=>n+p.amount,0)})
+ if(action==='save'||action==='clear'){
+  if(action==='save'){
+   const k=data.setup
+   if(typeof k!=='string'||k.length>24||!decode(k))return error('Invalid Arena configuration.')
+   a.setups=[k,...(a.setups||[]).filter(item=>item!==k)].slice(0,450)
+  }else a.setups=[]
+  return await save()?reply({setups:a.setups}):retry()
+ }
  if(action==='issue'){
   if(a.keys.length>=5)return error('Revoke an existing key first.',409)
   const key='dsm_'+account.slice(8)+'_'+id()

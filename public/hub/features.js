@@ -41,6 +41,7 @@ function syncPicks(){
 }
 function historyList(){
  if(!$('#historyList'))return;
+ if(!hubUser){$('#erase').hidden=true;$('#historyList').innerHTML='<a class="source" href="#join">Create a free workspace for session history and saved Arena setups ↗</a>';return}
  $('#historyList').innerHTML=recentRuns.map((r,i)=>`<button class="hit" data-recall="${i}"><span>${esc(all.find(m=>m.id===r.model_context).name)} · ${esc(r.experiment)}<small>${esc(Object.entries(r.metrics).map(([key,val])=>key+' '+val).join(' · '))}</small></span><b>Restore</b></button>`).join('')||'<p>Run an experiment to start comparing results.</p>';
  $('#erase').disabled=!recentRuns.length;
 }
