@@ -1,3 +1,4 @@
+import { HubGuide } from "@/components/lab/HubGuide";
 import { useHubSession } from "../components/Header";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
@@ -407,10 +408,10 @@ export function AILabHome() {
               </Link>
             </div>
             <div className="hero-mantra">
-              <a className="card-link" href="/hub/#workspace">
-                Open the AI Hub <ArrowRight size={16} />
+              <a className="card-link" href="#explore">
+                Explore our models <ArrowRight size={16} />
               </a>
-              <span>Sign in or create a free workspace.</span>
+              <a className="card-link" href="#workspace-preview">Preview your dashboard <ArrowRight size={16} /></a>
             </div>
           </div>
           <NerveExplorer />
@@ -419,21 +420,7 @@ export function AILabHome() {
           Explore the Hub <ArrowDown size={14} />
         </a>
       </section>
-      <section className="lab-container hub-paths" id="explore">
-        <span className="lab-eyebrow">DeepSynaps AI Hub</span>
-        <h2>From a signal to an experiment</h2>
-        <div>{[
-          ["01 / Explore", "Model catalogue", "Compare model designs, research status and available demos.", "models"],
-          ["02 / Experiment", "Signal Studio", "Change a sample signal and inspect the next predicted reading.", "signal"],
-          ["03 / Compete", "Intelligence Arena", "Tune a learner on six synthetic challenges and compare public scores.", "arena"],
-          ["04 / Contribute", "Community bounties", "Explore research briefs and propose a reproducible test.", "bounties"],
-          ["05 / Build", "Developer API", "Try DS Signal with Python or JavaScript. Create a free account for a key.", "clients"],
-          ["06 / Partner", "Pricing & pilots", "Explore free tools, proposed credit plans and private pilots for teams.", "pilots"]
-        ].map(([tag,title,body,path]) => <a key={path} href={"/hub/#"+path}>
-          <small>{tag} <ArrowRight size={17}/></small><h3>{title}</h3><p>{body}</p>
-        </a>)}</div>
-        <p>{active ? "Resume your saved Arena experiments." : "Create a free workspace to save setups, submit scores and earn verified practice badges."} <a className="card-link" href={active ? "/hub/#workspace" : "/hub/#join"}>{active ? "My workspace" : "Get started free"} ↗</a></p>
-      </section>
+      <HubGuide active={active} />
       <AwimOverview />
       <AdaptiveLearning />
       <section className="nerve-intro">

@@ -34,6 +34,30 @@ try{
  const guest=async()=>{
   for(const selector of ['#sidebar','#menu','#finder','main>footer','.workspace-grid','#network'])assert.equal(await p.locator(selector).isVisible(),false,p.url()+selector)
  }
+ await p.goto(origin)
+ await wait('.guide-experiment input:enabled')
+ const entries=new Map()
+ for(const tab of await p.locator('.guide-switch button').all()){
+  await tab.click()
+  if(await tab.innerText()==='Model variants')await wait('.guide-variants a')
+  await check()
+  const links=await p.locator('.guide-grid a,.guide-variants a').evaluateAll(as=>as.map(a=>[a.href,a.querySelector('h3,strong').textContent]))
+  for(const [url,name] of links)entries.set(url,name)
+ }
+ assert.equal(entries.size,JSON.parse(fs.readFileSync('dist/hub/catalogue.json','utf8')).entries.length+4)
+ await p.locator('#memory-demo').press('End')
+ const expected=await p.locator('.guide-metric output').innerText()
+ await click('.guide-experiment a')
+ await wait('[data-op=run]')
+ assert(p.url().endsWith('#arena/1-3-30-100'))
+ assert.equal(await p.locator('.cm-figure').first().innerText(),expected)
+ for(const [url,name] of entries){
+  await p.goto(url)
+  await wait('#dialogTitle')
+  assert.equal(await p.locator('#dialogTitle').innerText(),name)
+  await guest()
+ }
+ console.log('landing page preview and catalogue passed')
  for(const width of [390,1440]){
   await p.setViewportSize({width,height:844});await p.goto(origin)
   if(width===390)await click('.mobile-toggle')
