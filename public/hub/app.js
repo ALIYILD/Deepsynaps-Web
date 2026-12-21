@@ -184,7 +184,12 @@ const labPages=Object.fromEntries(Object.keys(labLabels).map(k=>[k,()=>'<div id=
 const cmLabels={community:'Community lab',arena:'Intelligence Arena',bounties:'Bounties',leaderboard:'Leaderboard',rewards:'Rewards',contribute:'Contribute',marketplace:'Marketplace',enterprise:'Enterprise & sponsorship'}
 const cmPages=Object.fromEntries(Object.keys(cmLabels).map(key=>[key,()=>'<div id="community-root" aria-live="polite"><p>Loading community tools…</p><a class="source" href="#overview">Back to overview</a></div>']))
 const pages={workspace:workspacePage,login:accessPage,join:accessPage,start:journeyPage,...platformPages,...labPages,...cmPages,account,pilots,observatory,overview,models:catalogue,playground,architecture,evaluation,developers,clinical,applications,research,collaborate,compare};const labels={workspace:'My workspace',login:'Sign in',join:'Get started free',start:"Start here",...platformLabels,...labLabels,...cmLabels,account:'Account & credits',pilots:'Pricing & pilots',observatory:"AWIM Observatory",overview:'Overview',models:'Model catalogue',playground:'Playground',architecture:'Architecture',evaluation:'Evaluation',developers:'API & developers',clinical:'Clinical Intelligence OS',applications:'Applications',research:'Research library',collaborate:'Collaborate',compare:'Model comparison'};
-function render(){if(!sessionReady)return;if($('#finder').open)$('#finder').close();if($('#detail').open)$('#detail').close();let p=location.hash.slice(1)||'workspace';if(/^forum\/[0-5]$/.test(p))p='forum';if(p.startsWith('arena/'))p='arena';if(/^observatory\/\d+$/.test(p))p='observatory';if(p==='applications/gpu'||p==='pilots/payback')p=p.split('/')[0];if(!Object.hasOwn(pages,p))p='workspace';
+function render(){if(!sessionReady)return;if($('#finder').open)$('#finder').close();if($('#detail').open)$('#detail').close();let p=location.hash.slice(1)||'workspace';if(/^forum\/[0-5]$/.test(p))p='forum';if(p.startsWith('arena/'))p='arena';if(/^observatory\/\d+$/.test(p))p='observatory';if(p==='applications/gpu'||p==='pilots/payback')p=p.split('/')[0];const [section,itemId]=p.split('/')
+ const itemRoute=p===section+'/'+itemId
+ const modelId=itemRoute&&section==='models'&&all.some(m=>m.id===itemId)?itemId:null
+ if(modelId)p='models'
+ if(itemRoute&&section==='applications'&&products.some(product=>product.id===itemId)){p='applications';queuedProduct=itemId}
+ if(!Object.hasOwn(pages,p))p='workspace';
  if(!hubUser&&!visitorPages.has(p))p='login';
  document.body.dataset.mode=hubUser?'member':'guest';
  
@@ -194,7 +199,7 @@ function render(){if(!sessionReady)return;if($('#finder').open)$('#finder').clos
  toggle.onclick=()=>{const pause=canvas.dataset.paused!=='yes';canvas.dataset.paused=pause?'yes':'no';toggle.textContent=pause?'Play animation':'Pause animation';if(pause)cancelAnimationFrame(anim);else drawNetwork()}
  }if(p==='login'||p==='join')window.memberView($('#hub-access'),true);if(p==='start')setupJourney();if(p==='pilots')setupPilots();if(p==='models'){refreshModels();$('#search').oninput=e=>{query=e.target.value;refreshModels()};$('#filters').onclick=e=>{let t=e.target.closest('[data-filter]');if(t){filter=t.dataset.filter;refreshModels()}}}if(p==='playground')setupPlay();if(p==='developers')setupDev();if(p==='account')window.memberView($('#hub-account'));if(p==='applications')setupApps();if(p==='compare')setupCompare();if(p==='collaborate')setupCollaboration();if(p==='evaluation')$('#criteria').onclick=()=>download('evaluation.json',goals.map(([id,target,required])=>({id,target,required,status:'unverified'})));
  if(p==='clinical'||p==='research'){let field=$(p==='clinical'?'#modality':'#librarySearch');if(field)field.oninput=()=>{let count=0;document.querySelectorAll(p==='clinical'?'.analyzer':'.resource-link').forEach(x=>{x.hidden=!x.textContent.toLowerCase().includes(field.value.trim().toLowerCase());if(!x.hidden)count++});$('#match').textContent=count+(count===1?' match':' matches')}}
- document.title=labels[p]+' | DeepSynaps AI Hub';window.scrollTo(0,0);wirePage(p);if(Object.hasOwn(platformLabels,p)){
+ document.title=labels[p]+' | DeepSynaps AI Hub';window.scrollTo(0,0);wirePage(p);if(modelId)openModel(modelId);if(Object.hasOwn(platformLabels,p)){
  const root=$('#platform-root')
  import('./platform.mjs').then(m=>m.mount(root,p)).catch(()=>{if(root.isConnected)root.innerHTML='<p>Unable to load. Refresh and retry.</p><a class="source" href="#overview">Return home</a>'})
  }if(Object.hasOwn(labLabels,p)){

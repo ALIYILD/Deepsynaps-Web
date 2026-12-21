@@ -1,0 +1,60 @@
+.hero-mantra{display:flex;flex-wrap:wrap;column-gap:22px}
+.hub-guide{background:radial-gradient(ellipse at 10% 15%,#112548,transparent 50%),#060c19;color:#f4f7ff}
+.hub-guide section{padding:72px 0;scroll-margin-top:70px}
+.hub-guide section+section{border-top:1px solid #263855}
+.hub-guide h2{font-size:clamp(31px,3.8vw,57px);letter-spacing:-.045em;line-height:1.12;margin:16px 0 25px}
+.hub-guide h3{font-size:clamp(21px,1.8vw,27px);line-height:1.2;letter-spacing:-.02em;margin:12px 0 8px}
+.hub-guide p{color:#b9c9e3;line-height:1.6;max-width:80ch;margin:0}
+.guide-signal,.guide-grid a,.guide-experiment{border:1px solid #2d4261;border-radius:21px;padding:clamp(20px,2.2vw,34px)}
+.guide-signal{display:flex;align-items:center;gap:24px;background:linear-gradient(112deg,#10323d,#0e1d36);border-color:#26606c}
+.guide-signal>svg,.guide-signal small{color:#60ebcd}
+.guide-signal svg,.guide-signal a,.guide-tools svg{flex-shrink:0}
+.guide-signal a{margin-left:auto}
+.guide-switch,.guide-links,.guide-top,.guide-metric,.guide-key{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.guide-switch{margin:34px 0 14px}
+.guide-switch button{font:inherit;font-size:15px;font-weight:600;border-radius:24px;border:1px solid #374b69;padding:11px 20px;color:#c5d5ef;cursor:pointer;background:#0c1528}
+.guide-switch button:hover,.guide-grid a:hover{border-color:#6ae5ff}
+.guide-switch button[aria-pressed=true]{background:#b5daff;color:#071634}
+.guide-grid,.guide-demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:25px}
+.guide-grid a{--accent:#6aebdc;background:linear-gradient(125deg,color-mix(in srgb,var(--accent) 9%,#071123),#0a1326);color:inherit;text-decoration:none}
+.guide-grid a:nth-child(2),.guide-tools>div:nth-child(2n){--accent:#be9fff}
+.guide-grid a:nth-child(3),.guide-tools>div:nth-child(3n){--accent:#83bfff}
+.guide-grid a:nth-child(4),.guide-tools>div:nth-child(4n){--accent:#ffb279}
+.guide-top,.guide-tools>div>svg{color:var(--accent,#60ead5)}
+.guide-top small,.guide-signal small{font-size:12px;letter-spacing:.055em;text-transform:uppercase;font-weight:600}
+.guide-top :last-child{margin-left:auto}
+.guide-links{gap:18px 30px;margin-top:30px}
+.guide-links a:not(.lab-button),.guide-experiment a{color:#84e7fa;font-weight:600;font-size:15px}
+.guide-links a:hover,.guide-variants a:hover strong{text-decoration:underline}
+.guide-variants{margin-top:20px}
+.guide-variants a{display:flex;align-items:center;justify-content:space-between;padding:16px 4px;border-bottom:1px solid #293c59;gap:12px;color:inherit}
+.guide-variants small{display:block;color:#b2c4dc;margin-top:5px}
+.guide-variants span{display:flex;align-items:center;gap:6px;color:#97c5ff;font-size:14px;flex-shrink:0}
+.guide-demo{align-items:center;gap:clamp(22px,4vw,72px);margin-top:36px}
+.guide-experiment{background:linear-gradient(150deg,#142c45,#0c1632 57%,#191b38);min-width:0}
+.guide-experiment>svg{width:100%;background:#080f23;border-radius:12px;margin:14px 0 8px;display:block}
+.guide-experiment p,.guide-tools p{font-size:15px}
+.guide-experiment .guide-top{font-size:14px;font-weight:600}
+.guide-experiment .guide-top small{color:#d5c5ff}
+.guide-experiment h3{margin-top:22px}
+.guide-metric{justify-content:space-between;margin:18px 0 2px}
+.guide-metric output{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.guide-metric small{font-size:14px;color:#9caed0}
+.guide-experiment input{width:100%;accent-color:#5ce9d2;cursor:pointer;height:34px}
+.guide-phases{display:flex;justify-content:space-around;font-size:13px;color:#aabada}
+.guide-experiment .guide-key{font-size:13px;color:#bf9fff;margin:16px 0 5px}
+.guide-key span+span{color:#60ecd2}
+.guide-experiment a{display:inline-flex;gap:10px;align-items:center;margin-top:18px}
+.guide-tools>div{display:flex;gap:18px;padding:16px 0}
+.guide-tools>div+div{border-top:1px solid #273851}
+.guide-tools h3{font-size:18px;margin:0 0 5px}
+@media(max-width:850px){
+.guide-grid,.guide-demo{grid-template-columns:1fr}
+.guide-signal,.guide-variants a{align-items:flex-start;flex-direction:column}
+.guide-signal a{margin-left:0}
+.hub-guide section{padding:48px 0}
+.guide-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.guide-switch button{font-size:14px;padding:10px 5px;min-height:46px}
+.guide-top{gap:7px}.guide-top small{font-size:10px}
+.guide-experiment .guide-top{font-size:13px}
+}

@@ -1,7 +1,7 @@
 {
   "/": [
-    "Adaptive World Intelligence Model (AWIM)",
-    "Explore DeepSynaps research into AI that learns from sensor signals. See how AWIM combines prediction, memory and specialist agents."
+    "Sensor AI models, demos and the AI Hub",
+    "Explore AWIM, ANN-X, NERVE and ASLIM. Try DS Signal, compare synthetic Arena experiments and preview your private DeepSynaps AI Hub dashboard."
   ],
   "/awim": [
     "How AWIM works",
